@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Synergym Alex - Rutina 4 Días</title>
+  <meta name="theme-color" content="#10b981" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Synergym" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+    body {
+      background-color: #090a0f;
+      color: #f1f5f9;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+    .mesh-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background:
+        radial-gradient(circle at 15% 15%, rgba(16, 185, 129, 0.16), transparent 40%),
+        radial-gradient(circle at 85% 20%, rgba(6, 182, 212, 0.14), transparent 42%),
+        radial-gradient(circle at 50% 85%, rgba(30, 58, 138, 0.22), transparent 50%),
+        #090a0f;
+    }
+    .dot-grid {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+      background-size: 22px 22px;
+      pointer-events: none;
+    }
+    .glass-card {
+      background: rgba(15, 23, 42, 0.68);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+    input[type=number] { -moz-appearance: textfield; }
+  </style>
+</head>
+<body class="pb-24">
+  <div class="mesh-bg"></div>
+  <div class="dot-grid"></div>
+
+  <!-- Header -->
+  <header class="sticky top-0 z-30 glass-card border-x-0 border-t-0 px-4 py-3 flex items-center justify-between">
+    <div>
+      <h1 class="text-lg font-bold tracking-tight text-white flex items-center gap-2">
+        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_10px_#10b981]"></span>
+        Synergym <span class="text-emerald-400">4 Días</span>
+      </h1>
+      <p class="text-[11px] text-slate-400">Progresión doble · Local</p>
+    </div>
+    <div class="flex items-center gap-2">
+      <button onclick="openTimerModal()" class="px-2.5 py-1.5 rounded-lg bg-slate-800/80 border border-white/10 text-xs font-medium text-emerald-300 flex items-center gap-1.5 active:scale-95 transition">
+        <span>⏱</span><span id="headerTimer">Descanso</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main id="app" class="max-w-md mx-auto px-3 pt-4 space-y-3"></main>
+
+  <!-- Bottom Nav -->
+  <nav class="fixed bottom-0 left-0 right-0 z-30 glass-card border-x-0 border-b-0 px-2 py-2">
+    <div class="max-w-md mx-auto grid grid-cols-5 gap-1">
+      <button onclick="setTab(1)" id="nav-1" class="nav-btn py-1.5 rounded-xl text-[11px] font-semibold flex flex-col items-center gap-0.5 transition"><span>D1</span><span class="text-[9px] opacity-75">Torso A</span></button>
+      <button onclick="setTab(2)" id="nav-2" class="nav-btn py-1.5 rounded-xl text-[11px] font-semibold flex flex-col items-center gap-0.5 transition"><span>D2</span><span class="text-[9px] opacity-75">Pierna A</span></button>
+      <button onclick="setTab(3)" id="nav-3" class="nav-btn py-1.5 rounded-xl text-[11px] font-semibold flex flex-col items-center gap-0.5 transition"><span>D3</span><span class="text-[9px] opacity-75">Torso B</span></button>
+      <button onclick="setTab(4)" id="nav-4" class="nav-btn py-1.5 rounded-xl text-[11px] font-semibold flex flex-col items-center gap-0.5 transition"><span>D4</span><span class="text-[9px] opacity-75">Pierna B</span></button>
+      <button onclick="setTab('hist')" id="nav-hist" class="nav-btn py-1.5 rounded-xl text-[11px] font-semibold flex flex-col items-center gap-0.5 transition"><span>📊</span><span class="text-[9px] opacity-75">Datos</span></button>
+    </div>
+  </nav>
+
+  <!-- Technique Modal -->
+  <div id="techModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="glass-card rounded-2xl max-w-sm w-full overflow-hidden border border-white/15">
+      <div class="px-4 py-3 border-b border-white/10 flex justify-between items-center">
+        <h3 id="techTitle" class="font-bold text-sm text-white"></h3>
+        <button onclick="closeTechModal()" class="text-slate-400 hover:text-white text-lg leading-none px-1">&times;</button>
+      </div>
+      <div class="p-4 space-y-3">
+        <div id="techSvgBox" class="bg-slate-950/90 rounded-xl border border-white/10 p-2 flex items-center justify-center h-52 relative overflow-hidden"></div>
+        <p id="techDesc" class="text-xs text-slate-300 leading-relaxed"></p>
+        <div id="techSetup" class="text-[11px] text-emerald-300 bg-emerald-500/10 border border-emerald-500/20 rounded-lg px-2.5 py-1.5"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Timer Modal -->
+  <div id="timerModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="glass-card rounded-2xl max-w-xs w-full p-5 text-center space-y-4 border border-white/15">
+      <h3 class="font-bold text-base text-white">Temporizador de descanso</h3>
+      <div id="timerDisplay" class="text-5xl font-bold tabular-nums text-emerald-400">01:30</div>
+      <div class="flex justify-center gap-2">
+        <button onclick="startTimer(60)" class="px-3 py-1.5 rounded-lg bg-slate-800 text-xs font-semibold border border-white/10">60s</button>
+        <button onclick="startTimer(90)" class="px-3 py-1.5 rounded-lg bg-slate-800 text-xs font-semibold border border-white/10">90s</button>
+        <button onclick="startTimer(120)" class="px-3 py-1.5 rounded-lg bg-slate-800 text-xs font-semibold border border-white/10">120s</button>
+      </div>
+      <div class="flex gap-2">
+        <button onclick="stopTimer()" class="flex-1 py-2 rounded-xl bg-rose-500/20 text-rose-300 border border-rose-500/30 text-xs font-bold">Parar</button>
+        <button onclick="closeTimerModal()" class="flex-1 py-2 rounded-xl bg-slate-800 text-white text-xs font-bold">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const ROUTINE = {
+      1: {
+        title: "Día 1 · Torso A",
+        cardio: "Caminar 15 min (5 km/h, 10% inclinación) o bici",
+        stretch: "Estiramientos pectoral, dorsal y cuello",
+        exercises: [
+          { id: "d1_e1", name: "Press banca mancuernas", sets: 3, minR: 8, maxR: 10, setup: "Agarre prono · Banco plano", desc: "Escápulas retraídas, baja controlado hasta línea media del pecho y empuja sin bloquear codos bruscamente." },
+          { id: "d1_e2", name: "Jalón al pecho polea", sets: 3, minR: 10, maxR: 12, setup: "Agarre prono", desc: "Pecho alto, tira de los codos hacia abajo y ligeramente adelante llevando la barra a la parte superior del pecho." },
+          { id: "d1_e3", name: "Remo en polea baja", sets: 3, minR: 10, maxR: 12, setup: "Agarre neutro", desc: "Espalda neutra, lleva el agarre hacia el ombligo apretando escápulas al final del recorrido." },
+          { id: "d1_e4", name: "Apertura pectoral polea", sets: 3, minR: 12, maxR: 15, setup: "Polea un poco más baja del hombro", desc: "Ligera flexión de codos fija; junta las manos frente al pecho sintiendo el estiramiento y contracción pectoral." },
+          { id: "d1_e5", name: "Elevación lateral unilateral polea", sets: 3, minR: 12, maxR: 15, setup: "Polea un poco más arriba de las rodillas", desc: "Inclina ligeramente el torso hacia fuera y eleva el brazo hasta la altura del hombro con control." },
+          { id: "d1_e6", name: "Curl bíceps inclinado en banco", sets: 3, minR: 10, maxR: 12, setup: "Respaldo a 60° · Asiento a 15°", desc: "Codos pegados atrás sin balanceo; sube controlado y baja estirando completamente el bíceps." },
+          { id: "d1_e7", name: "Crunch reverso en silla del capitán", sets: 3, minR: 10, maxR: 10, setup: "Torre vertical · Apoyo de antebrazos y espalda", desc: "Apoya firme los antebrazos y pega la espalda alta al respaldo. Sube las rodillas hacia el pecho buscando despegar ligeramente la cadera/pelvis (retroversión pélvica) para trabajar el abdomen real y no solo el psoas. Baja lento sin balancear." }
+        ]
+      },
+      2: {
+        title: "Día 2 · Pierna A",
+        cardio: "—",
+        stretch: "Estiramientos cuádriceps, aductores y glúteos",
+        exercises: [
+          { id: "d2_e1", name: "Sentadilla barra Smith", sets: 3, minR: 8, maxR: 10, setup: "Pies ligeramente adelantados", desc: "Core firme, baja controlado manteniendo rodillas alineadas con la punta del pie y sube empujando con todo el pie." },
+          { id: "d2_e2", name: "Sentadilla búlgara", sets: 3, minR: 10, maxR: 12, setup: "Cada pierna", desc: "Torso ligeramente inclinado adelante, baja la rodilla trasera hacia el suelo manteniendo la estabilidad." },
+          { id: "d2_e3", name: "Extensión cuádriceps", sets: 3, minR: 12, maxR: 15, setup: "Máquina", desc: "Sujétate a los agarres, extiende completo apretando 1 segundo arriba y baja en 2 segundos." },
+          { id: "d2_e4", name: "Abducciones en máquina", sets: 3, minR: 15, maxR: 20, setup: "Glúteo medio", desc: "Abre las piernas con control sintiendo el lateral de la cadera y evita dejar caer el peso al cerrar." },
+          { id: "d2_e5", name: "Aducciones en máquina", sets: 3, minR: 15, maxR: 20, setup: "Aductores", desc: "Junta las rodillas apretando 1 segundo en el centro y abre lento controlando la tensión." },
+          { id: "d2_e6", name: "Dead Bug", sets: 3, minR: 10, maxR: 12, setup: "Cada pierna", desc: "Zona lumbar pegada al suelo en todo momento; extiende pierna y brazo contrario sin arquear la espalda." }
+        ]
+      },
+      3: {
+        title: "Día 3 · Torso B",
+        cardio: "Caminar 15 min (5 km/h, 10% inclinación) o bici",
+        stretch: "Estiramientos de tríceps y tórax",
+        exercises: [
+          { id: "d3_e1", name: "Dominada asistida", sets: 3, minR: 8, maxR: 10, setup: "Agarre prono o neutro", desc: "Controla la bajada estirando dorsales y sube llevando el pecho hacia la barra sin encoger hombros." },
+          { id: "d3_e2", name: "Press hombro sentado", sets: 3, minR: 8, maxR: 10, setup: "Agarre semi neutro · Respaldo a 85°", desc: "Codos ligeramente delante del torso, empuja arriba sin arquear la lumbar." },
+          { id: "d3_e3", name: "Press banca inclinado", sets: 3, minR: 8, maxR: 10, setup: "Agarre prono · Respaldo 30° y asiento 15°", desc: "Baja controlado hacia la parte alta del pectoral y empuja firme manteniendo escápulas fijas." },
+          { id: "d3_e4", name: "Face pull polea", sets: 3, minR: 12, maxR: 15, setup: "Polea alta con cuerda", desc: "Tira hacia la frente rotando externamente los hombros y separando las manos al final." },
+          { id: "d3_e5", name: "Pull over polea", sets: 3, minR: 12, maxR: 15, setup: "Polea alta con cuerda o barra", desc: "Brazos casi rectos, lleva las manos hacia los muslos sintiendo el trabajo del dorsal." },
+          { id: "d3_e6", name: "Extensión tríceps en polea alta", sets: 2, minR: 10, maxR: 12, setup: "Codos fijos al costado", desc: "Extiende abajo apretando el tríceps y sube hasta que el antebrazo supere los 90°." },
+          { id: "d3_e7", name: "Extensión tríceps sobre cabeza polea", sets: 2, minR: 10, maxR: 12, setup: "Con cuerda", desc: "Mantén codos apuntando arriba/adelante y extiende completamente buscando estiramiento atrás." },
+          { id: "d3_e8", name: "Pallof polea", sets: 2, minR: 20, maxR: 20, setup: "Con cada lado · Anti-rotación", desc: "Cuerda/agarre al centro del pecho; extiende brazos al frente resistiendo que la polea gire el tronco." }
+        ]
+      },
+      4: {
+        title: "Día 4 · Pierna B",
+        cardio: "—",
+        stretch: "Estiramiento isquios, gemelos y espalda lumbar",
+        exercises: [
+          { id: "d4_e1", name: "Peso muerto rumano", sets: 3, minR: 8, maxR: 10, setup: "Espalda neutra · Bisagra de cadera", desc: "Lleva la cadera hacia atrás con barra pegada a los muslos hasta sentir estiramiento en isquios y sube apretando glúteo." },
+          { id: "d4_e2", name: "Hip thrust", sets: 3, minR: 8, maxR: 10, setup: "Escápulas en banco · Mirada al frente", desc: "Empuja con los talones hasta alinear torso y muslos con retroversión pélvica arriba." },
+          { id: "d4_e3", name: "Prensa inclinada con pies altos", sets: 3, minR: 10, maxR: 12, setup: "Énfasis glúteo e isquios", desc: "Baja profundo sin despegar el sacro del respaldo y empuja sin bloquear las rodillas." },
+          { id: "d4_e4", name: "Máquina gemelos sentado", sets: 3, minR: 15, maxR: 20, setup: "Rango completo", desc: "Baja lento haciendo una pausa breve abajo en estiramiento y sube fuerte a puntillas." },
+          { id: "d4_e5", name: "Curl femoral", sets: 3, minR: 12, maxR: 15, setup: "Máquina", desc: "Pega la cadera al banco, flexiona rápido y baja controlado sintiendo el isquiotibial." },
+          { id: "d4_e6", name: "Crunch abdominal máquina", sets: 3, minR: 15, maxR: 15, setup: "Abdominales altos", desc: "Redondea la columna torácica llevando las costillas hacia la pelvis; evita tirar del cuello." }
+        ]
+      }
+    };
+
+    const STORE_KEY = "synergym_alex_state_v1";
+    let state = loadState();
+    let currentTab = 1;
+    let timerInterval = null;
+    let timerLeft = 90;
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORE_KEY);
+        if (saved) return JSON.parse(saved);
+      } catch (e) {}
+      return { weights: {}, history: [] };
+    }
+
+    function saveState() {
+      localStorage.setItem(STORE_KEY, JSON.stringify(state));
+    }
+
+    function getExData(ex) {
+      if (!state.weights[ex.id]) {
+        state.weights[ex.id] = {
+          sets: Array.from({ length: ex.sets }, () => ({ w: 10, r: ex.minR, done: false }))
+        };
+      }
+      return state.weights[ex.id];
+    }
+
+    function setTab(t) {
+      currentTab = t;
+      document.querySelectorAll(".nav-btn").forEach(b => {
+        b.classList.remove("bg-emerald-500/20", "text-emerald-300", "border", "border-emerald-500/30");
+        b.classList.add("text-slate-400");
+      });
+      const active = document.getElementById("nav-" + t);
+      if (active) {
+        active.classList.add("bg-emerald-500/20", "text-emerald-300", "border", "border-emerald-500/30");
+        active.classList.remove("text-slate-400");
+      }
+      render();
+    }
+
+    function updateSet(exId, idx, field, delta, exactVal = null) {
+      const ex = findEx(exId);
+      const data = getExData(ex);
+      let val = exactVal !== null ? parseFloat(exactVal) : parseFloat(data.sets[idx][field]) + delta;
+      if (isNaN(val) || val < 0) val = 0;
+      if (field === "w") val = Math.round(val * 10) / 10;
+      else val = Math.round(val);
+      data.sets[idx][field] = val;
+      saveState();
+      render();
+    }
+
+    function toggleDone(exId, idx) {
+      const ex = findEx(exId);
+      const data = getExData(ex);
+      data.sets[idx].done = !data.sets[idx].done;
+      saveState();
+      render();
+    }
+
+    function findEx(id) {
+      for (let d = 1; d <= 4; d++) {
+        const f = ROUTINE[d].exercises.find(e => e.id === id);
+        if (f) return f;
+      }
+      return null;
+    }
+
+    function saveSession(day) {
+      const now = new Date();
+      const dateStr = now.toLocaleDateString("es-ES", { day: "2-digit", month: "2-digit", year: "numeric" });
+      const summary = ROUTINE[day].exercises.map(ex => {
+        const d = getExData(ex);
+        return { name: ex.name, sets: d.sets.map(s => `${s.w}kg×${s.r}`).join(" · ") };
+      });
+      state.history.unshift({ date: dateStr, day: ROUTINE[day].title, summary });
+      ROUTINE[day].exercises.forEach(ex => {
+        const d = getExData(ex);
+        d.sets.forEach(s => s.done = false);
+      });
+      saveState();
+      alert("Sesión guardada en tu historial local.");
+      setTab("hist");
+    }
+
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "synergym_alex_backup.json";
+      a.click();
+    }
+
+    function importJSON(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          state = JSON.parse(ev.target.result);
+          saveState();
+          alert("Copia restaurada correctamente.");
+          render();
+        } catch (err) {
+          alert("Archivo JSON no válido.");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function openTechModal(exId) {
+      const ex = findEx(exId);
+      document.getElementById("techTitle").textContent = ex.name;
+      document.getElementById("techDesc").textContent = ex.desc;
+      document.getElementById("techSetup").textContent = "⚙ " + ex.setup;
+      document.getElementById("techSvgBox").innerHTML = getSvgForExercise(exId);
+      const modal = document.getElementById("techModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeTechModal() {
+      const modal = document.getElementById("techModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function getSvgForExercise(id) {
+      if (id === "d1_e7") {
+        // Captain's chair knee raise with pelvic tilt
+        return `<svg viewBox="0 0 220 190" class="w-full h-full">
+          <defs>
+            <linearGradient id="bodyG" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#cbd5e1"/><stop offset="100%" stop-color="#64748b"/></linearGradient>
+            <linearGradient id="absG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#34d399"/><stop offset="100%" stop-color="#059669"/></linearGradient>
+          </defs>
+          <!-- Machine -->
+          <rect x="46" y="18" width="12" height="162" rx="4" fill="#334155"/>
+          <rect x="58" y="42" width="18" height="72" rx="6" fill="#1e293b" stroke="#475569" stroke-width="2"/>
+          <rect x="58" y="68" width="52" height="10" rx="4" fill="#0f172a" stroke="#10b981" stroke-width="1.5"/>
+          <!-- Person torso -->
+          <circle cx="92" cy="36" r="11" fill="url(#bodyG)"/>
+          <path d="M84,48 Q98,48 100,66 L100,104 L82,104 Z" fill="url(#bodyG)"/>
+          <!-- Forearm on pad -->
+          <path d="M88,58 L104,70 L114,68" stroke="#94a3b8" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          <!-- Highlighted abs -->
+          <path d="M88,78 L98,78 L98,104 L88,104 Z" rx="3" fill="url(#absG)"/>
+          <!-- Animated legs raising & curling pelvis -->
+          <g>
+            <animateTransform attributeName="transform" type="rotate" values="0 88 104; -85 88 104; 0 88 104" dur="2.8s" repeatCount="indefinite"/>
+            <path d="M88,104 L96,142" stroke="url(#bodyG)" stroke-width="11" stroke-linecap="round"/>
+            <path d="M96,142 L88,172" stroke="#94a3b8" stroke-width="8" stroke-linecap="round"/>
+          </g>
+          <text x="128" y="140" fill="#34d399" font-size="10" font-weight="bold">Despega cadera</text>
+          <text x="128" y="153" fill="#94a3b8" font-size="9">del respaldo</text>
+        </svg>`;
+      }
+      return `<svg viewBox="0 0 220 180" class="w-full h-full">
+        <defs>
+          <linearGradient id="mG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#34d399"/><stop offset="100%" stop-color="#059669"/></linearGradient>
+          <linearGradient id="bG" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#e2e8f0"/><stop offset="100%" stop-color="#64748b"/></linearGradient>
+        </defs>
+        <rect x="40" y="148" width="140" height="8" rx="4" fill="#334155"/>
+        <g>
+          <circle cx="110" cy="40" r="12" fill="url(#bG)"/>
+          <path d="M94,56 L126,56 L122,102 L98,102 Z" fill="url(#mG)" opacity="0.9"/>
+          <path d="M98,102 L92,146 M122,102 L128,146" stroke="url(#bG)" stroke-width="10" stroke-linecap="round"/>
+          <g>
+            <animateTransform attributeName="transform" type="translate" values="0,0; 0,-18; 0,0" dur="2.2s" repeatCount="indefinite"/>
+            <path d="M94,64 L70,86 M126,64 L150,86" stroke="url(#bG)" stroke-width="8" stroke-linecap="round"/>
+            <line x1="56" y1="86" x2="164" y2="86" stroke="#94a3b8" stroke-width="4" stroke-linecap="round"/>
+            <rect x="52" y="76" width="8" height="20" rx="2" fill="#10b981"/>
+            <rect x="160" y="76" width="8" height="20" rx="2" fill="#10b981"/>
+          </g>
+        </g>
+        <text x="110" y="170" text-anchor="middle" fill="#94a3b8" font-size="9">Controla subida y bajada · Rango completo</text>
+      </svg>`;
+    }
+
+    function openTimerModal() {
+      const m = document.getElementById("timerModal");
+      m.classList.remove("hidden");
+      m.classList.add("flex");
+    }
+    function closeTimerModal() {
+      const m = document.getElementById("timerModal");
+      m.classList.add("hidden");
+      m.classList.remove("flex");
+    }
+    function startTimer(sec) {
+      stopTimer();
+      timerLeft = sec;
+      updateTimerDisplay();
+      timerInterval = setInterval(() => {
+        timerLeft--;
+        updateTimerDisplay();
+        if (timerLeft <= 0) {
+          stopTimer();
+          document.getElementById("headerTimer").textContent = "¡Listo!";
+        }
+      }, 1000);
+    }
+    function stopTimer() {
+      if (timerInterval) clearInterval(timerInterval);
+      timerInterval = null;
+      document.getElementById("headerTimer").textContent = "Descanso";
+    }
+    function updateTimerDisplay() {
+      const m = String(Math.floor(timerLeft / 60)).padStart(2, "0");
+      const s = String(timerLeft % 60).padStart(2, "0");
+      document.getElementById("timerDisplay").textContent = `${m}:${s}`;
+      document.getElementById("headerTimer").textContent = `${m}:${s}`;
+    }
+
+    function render() {
+      const root = document.getElementById("app");
+      if (currentTab === "hist") {
+        root.innerHTML = `
+          <div class="glass-card rounded-2xl p-4 space-y-3">
+            <h2 class="font-bold text-base text-white">Copia de seguridad local</h2>
+            <p class="text-xs text-slate-400">Guarda tus marcas en un archivo JSON para no perderlas nunca.</p>
+            <div class="flex gap-2">
+              <button onclick="exportJSON()" class="flex-1 py-2 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-xs font-bold">Exportar JSON</button>
+              <label class="flex-1 py-2 rounded-xl bg-slate-800 text-slate-200 border border-white/10 text-xs font-bold text-center cursor-pointer">
+                Importar JSON
+                <input type="file" accept=".json" onchange="importJSON(event)" class="hidden" />
+              </label>
+            </div>
+          </div>
+          <div class="space-y-2.5">
+            ${state.history.length === 0 ? `<div class="glass-card rounded-2xl p-6 text-center text-xs text-slate-400">Aún no hay sesiones guardadas.</div>` :
+              state.history.map(h => `
+                <div class="glass-card rounded-2xl p-3.5 space-y-1.5">
+                  <div class="flex justify-between items-center">
+                    <span class="font-bold text-xs text-emerald-300">${h.day}</span>
+                    <span class="text-[11px] text-slate-400">${h.date}</span>
+                  </div>
+                  <div class="space-y-1 text-[11px] text-slate-300">
+                    ${h.summary.map(s => `<div><span class="font-semibold text-white">${s.name}:</span> ${s.sets}</div>`).join("")}
+                  </div>
+                </div>
+              `).join("")
+            }
+          </div>
+        `;
+        return;
+      }
+
+      const dayObj = ROUTINE[currentTab];
+      root.innerHTML = `
+        <div class="flex items-center justify-between px-1">
+          <h2 class="text-base font-bold text-white">${dayObj.title}</h2>
+          <button onclick="saveSession(${currentTab})" class="px-3 py-1.5 rounded-xl bg-emerald-500 text-slate-950 font-bold text-xs active:scale-95 transition">Guardar día</button>
+        </div>
+        ${dayObj.exercises.map(ex => {
+          const data = getExData(ex);
+          const allMax = data.sets.every(s => s.done && s.r >= ex.maxR);
+          return `
+            <div class="glass-card rounded-2xl p-3 space-y-2 ${allMax ? 'ring-1 ring-emerald-400/50' : ''}">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <h3 class="font-bold text-sm text-white leading-tight">${ex.name}</h3>
+                  <p class="text-[11px] text-slate-400">${ex.sets} × ${ex.minR}${ex.minR !== ex.maxR ? '-' + ex.maxR : ''} · ${ex.setup}</p>
+                  ${allMax ? `<p class="text-[10px] font-bold text-emerald-400 mt-0.5">⬆ ¡Límite alcanzado! Sube peso el próximo día y baja a ${ex.minR} reps.</p>` : ''}
+                </div>
+                <button onclick="openTechModal('${ex.id}')" class="shrink-0 px-2 py-1 rounded-lg bg-slate-800/90 border border-white/10 text-[10px] font-semibold text-cyan-300">Técnica</button>
+              </div>
+              <div class="space-y-1.5">
+                ${data.sets.map((s, idx) => `
+                  <div class="flex flex-nowrap items-center justify-between gap-1.5 bg-slate-950/60 border border-white/5 rounded-xl px-2 py-1.5 ${s.done ? 'opacity-75 ring-1 ring-emerald-500/40' : ''}">
+                    <span class="w-4 text-[11px] font-bold text-slate-500 tabular-nums shrink-0">${idx + 1}</span>
+                    <!-- Kilos compact (3 digits / decimal) -->
+                    <div class="flex items-center gap-0.5 shrink-0">
+                      <button onclick="updateSet('${ex.id}', ${idx}, 'w', -2.5)" class="w-6 h-7 rounded-md bg-slate-800 text-slate-200 font-bold text-xs active:bg-slate-700">-</button>
+                      <input type="number" step="0.5" value="${s.w}" onchange="updateSet('${ex.id}', ${idx}, 'w', 0, this.value)" class="w-[42px] h-7 bg-slate-900 text-center text-xs font-bold text-white rounded-md border border-white/10 tabular-nums px-0.5" />
+                      <button onclick="updateSet('${ex.id}', ${idx}, 'w', 2.5)" class="w-6 h-7 rounded-md bg-slate-800 text-slate-200 font-bold text-xs active:bg-slate-700">+</button>
+                      <span class="text-[10px] text-slate-400 ml-0.5">kg</span>
+                    </div>
+                    <!-- Reps compact (2 digits) -->
+                    <div class="flex items-center gap-0.5 shrink-0">
+                      <button onclick="updateSet('${ex.id}', ${idx}, 'r', -1)" class="w-6 h-7 rounded-md bg-slate-800 text-slate-200 font-bold text-xs active:bg-slate-700">-</button>
+                      <input type="number" value="${s.r}" onchange="updateSet('${ex.id}', ${idx}, 'r', 0, this.value)" class="w-[28px] h-7 bg-slate-900 text-center text-xs font-bold text-white rounded-md border border-white/10 tabular-nums px-0.5" />
+                      <button onclick="updateSet('${ex.id}', ${idx}, 'r', 1)" class="w-6 h-7 rounded-md bg-slate-800 text-slate-200 font-bold text-xs active:bg-slate-700">+</button>
+                      <span class="text-[10px] text-slate-400 ml-0.5">r</span>
+                    </div>
+                    <!-- Check -->
+                    <button onclick="toggleDone('${ex.id}', ${idx})" class="w-7 h-7 rounded-lg shrink-0 flex items-center justify-center font-bold text-xs transition ${s.done ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800 text-slate-400 border border-white/10'}">✓</button>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+          `;
+        }).join("")}
+        <div class="glass-card rounded-2xl p-3 text-xs text-slate-300 space-y-1">
+          ${dayObj.cardio !== "—" ? `<div><span class="font-bold text-cyan-300">Cardio:</span> ${dayObj.cardio}</div>` : ""}
+          <div><span class="font-bold text-emerald-300">Estiramientos:</span> ${dayObj.stretch}</div>
+        </div>
+      `;
+    }
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+
+    setTab(1);
+  </script>
+</body>
+</html>
