@@ -1,6 +1,6 @@
 {
-  "name": "Synergym Alex - Rutina 4 Días",
-  "short_name": "Synergym",
+  "name": "Rutina Gym Alex",
+  "short_name": "Ejercicios gym",
   "description": "Rutina de 4 días con progresión doble, técnica interactiva e historial local.",
   "start_url": "./index.html",
   "display": "standalone",
