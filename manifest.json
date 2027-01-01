@@ -1,6 +1,6 @@
 {
-  "name": "Rutina Gym Alex",
-  "short_name": "Ejercicios gym",
+  "name": "Gym",
+  "short_name": "Gym",
   "description": "Rutina de 4 días con progresión doble, técnica interactiva e historial local.",
   "start_url": "./index.html",
   "display": "standalone",
