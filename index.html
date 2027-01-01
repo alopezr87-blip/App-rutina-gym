@@ -1,0 +1,1411 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Rutina Gym - 3 y 4 Días</title>
+  <meta name="theme-color" content="#10b981" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Rutina Gym" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+    body {
+      background-color: #090a0f;
+      color: #f1f5f9;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+    .mesh-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background:
+        radial-gradient(circle at 15% 15%, rgba(16, 185, 129, 0.16), transparent 40%),
+        radial-gradient(circle at 85% 20%, rgba(6, 182, 212, 0.14), transparent 42%),
+        radial-gradient(circle at 50% 85%, rgba(30, 58, 138, 0.22), transparent 50%),
+        #090a0f;
+    }
+    .dot-grid {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+      background-size: 22px 22px;
+      pointer-events: none;
+    }
+    .glass-card {
+      background: rgba(15, 23, 42, 0.68);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+    input[type=number] { -moz-appearance: textfield; }
+  </style>
+</head>
+<body class="pb-24">
+  <div class="mesh-bg"></div>
+  <div class="dot-grid"></div>
+
+  <!-- Header -->
+  <header class="sticky top-0 z-30 glass-card border-x-0 border-t-0 px-4 py-3 flex items-center justify-between gap-2">
+    <div>
+      <h1 class="text-lg font-bold tracking-tight text-white flex items-center gap-2">
+        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_10px_#10b981]"></span>
+        Gym <span id="headerModeLabel" class="text-emerald-400">4 Días</span>
+      </h1>
+    </div>
+    <div class="flex items-center gap-1.5">
+      <!-- Selector de modo 4 Días / 3 Días -->
+      <div class="flex bg-slate-900/90 border border-white/10 rounded-lg p-0.5 text-[11px] font-bold">
+        <button type="button" id="modeBtn-4" onclick="setMode(4)" class="px-2 py-1 rounded-md transition">4D</button>
+        <button type="button" id="modeBtn-3" onclick="setMode(3)" class="px-2 py-1 rounded-md transition">3D</button>
+      </div>
+      <button type="button" onclick="scrollToCrono()" class="px-2.5 py-1.5 rounded-lg bg-slate-800/80 border border-white/10 text-xs font-medium text-emerald-300 flex items-center gap-1.5 active:scale-95 transition">
+        <span>⏱</span><span id="headerTimer">01:30</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Cronómetro manual con botones rápidos 60s/90s/120s y ajuste ±15s -->
+  <div id="cronoCard" class="max-w-md mx-auto px-3 pt-3">
+    <div class="glass-card rounded-2xl p-3.5 text-center space-y-2.5 border border-white/10">
+      <div class="text-[10px] uppercase tracking-wider font-semibold text-slate-400">Cronómetro de descanso</div>
+      <div id="timerDisplay" class="text-4xl font-extrabold tabular-nums text-emerald-400 leading-none">01:30</div>
+      <div class="grid grid-cols-3 gap-2">
+        <button type="button" id="preset-60" onclick="selectPreset(60)" class="py-2 rounded-xl bg-slate-800/90 text-xs font-bold border border-white/10 text-slate-200 active:scale-95 transition">60s</button>
+        <button type="button" id="preset-90" onclick="selectPreset(90)" class="py-2 rounded-xl bg-emerald-500/20 text-xs font-bold border border-emerald-500/40 text-emerald-300 active:scale-95 transition">90s</button>
+        <button type="button" id="preset-120" onclick="selectPreset(120)" class="py-2 rounded-xl bg-slate-800/90 text-xs font-bold border border-white/10 text-slate-200 active:scale-95 transition">120s</button>
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" onclick="adjustTimer(-15)" class="py-2 rounded-xl bg-slate-800/90 text-xs font-bold border border-white/10 text-slate-200 active:scale-95 transition">−15s</button>
+        <button type="button" onclick="adjustTimer(15)" class="py-2 rounded-xl bg-slate-800/90 text-xs font-bold border border-white/10 text-slate-200 active:scale-95 transition">+15s</button>
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" id="cronoStartBtn" onclick="toggleTimer()" class="py-2 rounded-xl bg-emerald-500 text-slate-950 text-xs font-bold active:scale-95 transition">Iniciar</button>
+        <button type="button" onclick="resetTimer()" class="py-2 rounded-xl bg-rose-500/20 text-rose-300 border border-rose-500/30 text-xs font-bold active:scale-95 transition">Reiniciar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <main id="app" class="max-w-md mx-auto px-3 pt-4 space-y-3"></main>
+
+  <!-- Bottom Nav (se genera dinámicamente según modo 4D o 3D) -->
+  <nav class="fixed bottom-0 left-0 right-0 z-30 glass-card border-x-0 border-b-0 px-2 py-2">
+    <div id="bottomNavGrid" class="max-w-md mx-auto grid grid-cols-5 gap-1"></div>
+  </nav>
+
+  <!-- Technique Modal -->
+  <div id="techModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="glass-card rounded-2xl max-w-sm w-full overflow-hidden border border-white/15">
+      <div class="px-4 py-3 border-b border-white/10 flex justify-between items-center">
+        <h3 id="techTitle" class="font-bold text-sm text-white"></h3>
+        <button onclick="closeTechModal()" class="text-slate-400 hover:text-white text-lg leading-none px-1">&times;</button>
+      </div>
+      <div class="p-4 space-y-3">
+        <div id="techSvgBox" class="bg-slate-950/90 rounded-xl border border-white/10 p-2 flex items-center justify-center h-52 relative overflow-hidden"></div>
+        <p id="techDesc" class="text-xs text-slate-300 leading-relaxed"></p>
+        <div id="techSetup" class="text-[11px] text-emerald-300 bg-emerald-500/10 border border-emerald-500/20 rounded-lg px-2.5 py-1.5"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Ejercicios compartidos por ID para conservar pesos, reps y notas entre modo 4D y 3D
+    const ROUTINE_4D = {
+      1: {
+        title: "Día 1 · Torso A",
+        shortLabel: "Torso A",
+        cardio: "Caminar 15 min (5 km/h, 10% inclinación) o bici",
+        stretch: "Estiramientos pectoral, dorsal y cuello",
+        exercises: [
+          { id: "d1_e1", name: "Press banca mancuernas", sets: 3, minR: 8, maxR: 10, setup: "Agarre prono · Banco plano", desc: "Escápulas retraídas, baja controlado hasta línea media del pecho y empuja sin bloquear codos bruscamente." },
+          { id: "d1_e2", name: "Jalón al pecho polea", sets: 3, minR: 10, maxR: 12, setup: "Agarre prono", desc: "Pecho alto, tira de los codos hacia abajo y ligeramente adelante llevando la barra a la parte superior del pecho." },
+          { id: "d1_e3", name: "Remo en polea baja", sets: 3, minR: 10, maxR: 12, setup: "Agarre neutro", desc: "Espalda neutra, lleva el agarre hacia el ombligo apretando escápulas al final del recorrido." },
+          { id: "d1_e4", name: "Apertura pectoral polea", sets: 3, minR: 12, maxR: 15, setup: "Polea un poco más baja del hombro", desc: "Ligera flexión de codos fija; junta las manos frente al pecho sintiendo el estiramiento y contracción pectoral." },
+          { id: "d1_e5", name: "Elevación lateral unilateral polea", sets: 3, minR: 12, maxR: 15, setup: "Polea un poco más arriba de las rodillas", desc: "Inclina ligeramente el torso hacia fuera y eleva el brazo hasta la altura del hombro con control." },
+          { id: "d1_e6", name: "Curl bíceps inclinado en banco", sets: 3, minR: 10, maxR: 12, setup: "Respaldo a 60° · Asiento a 15°", desc: "Codos pegados atrás sin balanceo; sube controlado y baja estirando completamente el bíceps." },
+          { id: "d1_e7", name: "Crunch reverso en silla del capitán", sets: 3, minR: 10, maxR: 10, setup: "Torre vertical · Apoyo de antebrazos y espalda", desc: "Apoya firme los antebrazos y pega la espalda alta al respaldo. Sube las rodillas hacia el pecho buscando despegar ligeramente la cadera/pelvis (retroversión pélvica) para trabajar el abdomen real y no solo el psoas. Baja lento sin balancear." }
+        ]
+      },
+      2: {
+        title: "Día 2 · Pierna A",
+        shortLabel: "Pierna A",
+        cardio: "—",
+        stretch: "Estiramientos cuádriceps, aductores y glúteos",
+        exercises: [
+          { id: "d2_e1", name: "Sentadilla barra Smith", sets: 3, minR: 8, maxR: 10, setup: "Pies ligeramente adelantados", desc: "Core firme, baja controlado manteniendo rodillas alineadas con la punta del pie y sube empujando con todo el pie." },
+          { id: "d2_e2", name: "Sentadilla búlgara", sets: 3, minR: 10, maxR: 12, setup: "Cada pierna", desc: "Torso ligeramente inclinado adelante, baja la rodilla trasera hacia el suelo manteniendo la estabilidad." },
+          { id: "d2_e3", name: "Extensión cuádriceps", sets: 3, minR: 12, maxR: 15, setup: "Máquina", desc: "Sujétate a los agarres, extiende completo apretando 1 segundo arriba y baja en 2 segundos." },
+          { id: "d2_e4", name: "Abducciones en máquina", sets: 3, minR: 15, maxR: 20, setup: "Glúteo medio", desc: "Abre las piernas con control sintiendo el lateral de la cadera y evita dejar caer el peso al cerrar." },
+          { id: "d2_e5", name: "Aducciones en máquina", sets: 3, minR: 15, maxR: 20, setup: "Aductores", desc: "Junta las rodillas apretando 1 segundo en el centro y abre lento controlando la tensión." },
+          { id: "d2_e6", name: "Dead Bug", sets: 3, minR: 10, maxR: 12, setup: "Cada pierna", desc: "Zona lumbar pegada al suelo en todo momento; extiende pierna y brazo contrario sin arquear la espalda." }
+        ]
+      },
+      3: {
+        title: "Día 3 · Torso B",
+        shortLabel: "Torso B",
+        cardio: "Caminar 15 min (5 km/h, 10% inclinación) o bici",
+        stretch: "Estiramientos de tríceps y tórax",
+        exercises: [
+          { id: "d3_e1", name: "Dominada asistida", sets: 3, minR: 8, maxR: 10, setup: "Agarre prono o neutro", desc: "Controla la bajada estirando dorsales y sube llevando el pecho hacia la barra sin encoger hombros." },
+          { id: "d3_e2", name: "Press hombro sentado", sets: 3, minR: 8, maxR: 10, setup: "Agarre semi neutro · Respaldo a 85°", desc: "Codos ligeramente delante del torso, empuja arriba sin arquear la lumbar." },
+          { id: "d3_e3", name: "Press banca inclinado", sets: 3, minR: 8, maxR: 10, setup: "Agarre prono · Respaldo 30° y asiento 15°", desc: "Baja controlado hacia la parte alta del pectoral y empuja firme manteniendo escápulas fijas." },
+          { id: "d3_e4", name: "Face pull polea", sets: 3, minR: 12, maxR: 15, setup: "Polea alta con cuerda", desc: "Tira hacia la frente rotando externamente los hombros y separando las manos al final." },
+          { id: "d3_e5", name: "Pull over polea", sets: 3, minR: 12, maxR: 15, setup: "Polea alta con cuerda o barra", desc: "Brazos casi rectos, lleva las manos hacia los muslos sintiendo el trabajo del dorsal." },
+          { id: "d3_e6", name: "Extensión tríceps en polea alta", sets: 2, minR: 10, maxR: 12, setup: "Codos fijos al costado", desc: "Extiende abajo apretando el tríceps y sube hasta que el antebrazo supere los 90°." },
+          { id: "d3_e7", name: "Extensión tríceps sobre cabeza polea", sets: 2, minR: 10, maxR: 12, setup: "Con cuerda", desc: "Mantén codos apuntando arriba/adelante y extiende completamente buscando estiramiento atrás." },
+          { id: "d3_e8", name: "Pallof polea", sets: 2, minR: 20, maxR: 20, setup: "Con cada lado · Anti-rotación", desc: "Cuerda/agarre al centro del pecho; extiende brazos al frente resistiendo que la polea gire el tronco." }
+        ]
+      },
+      4: {
+        title: "Día 4 · Pierna B",
+        shortLabel: "Pierna B",
+        cardio: "—",
+        stretch: "Estiramiento isquios, gemelos y espalda lumbar",
+        exercises: [
+          { id: "d4_e1", name: "Peso muerto rumano", sets: 3, minR: 8, maxR: 10, setup: "Espalda neutra · Bisagra de cadera", desc: "Lleva la cadera hacia atrás con barra pegada a los muslos hasta sentir estiramiento en isquios y sube apretando glúteo." },
+          { id: "d4_e2", name: "Hip thrust", sets: 3, minR: 8, maxR: 10, setup: "Escápulas en banco · Mirada al frente", desc: "Empuja con los talones hasta alinear torso y muslos con retroversión pélvica arriba." },
+          { id: "d4_e3", name: "Prensa inclinada con pies altos", sets: 3, minR: 10, maxR: 12, setup: "Énfasis glúteo e isquios", desc: "Baja profundo sin despegar el sacro del respaldo y empuja sin bloquear las rodillas." },
+          { id: "d4_e4", name: "Máquina gemelos sentado", sets: 3, minR: 15, maxR: 20, setup: "Rango completo", desc: "Baja lento haciendo una pausa breve abajo en estiramiento y sube fuerte a puntillas." },
+          { id: "d4_e5", name: "Curl femoral", sets: 3, minR: 12, maxR: 15, setup: "Máquina", desc: "Pega la cadera al banco, flexiona rápido y baja controlado sintiendo el isquiotibial." },
+          { id: "d4_e6", name: "Crunch abdominal máquina", sets: 3, minR: 15, maxR: 15, setup: "Abdominales altos", desc: "Redondea la columna torácica llevando las costillas hacia la pelvis; evita tirar del cuello." }
+        ]
+      }
+    };
+
+    const ROUTINE_3D = {
+      1: {
+        ...ROUTINE_4D[1],
+        title: "Día 1 · Torso A"
+      },
+      2: {
+        title: "Día 2 · Pierna Completa",
+        shortLabel: "Pierna",
+        cardio: "—",
+        stretch: "Estiramientos cuádriceps, isquios, glúteos, gemelos y lumbar",
+        exercises: [
+          { id: "d2_e1", name: "Sentadilla barra Smith", sets: 3, minR: 8, maxR: 10, setup: "Pies ligeramente adelantados", desc: "Core firme, baja controlado manteniendo rodillas alineadas con la punta del pie y sube empujando con todo el pie." },
+          { id: "d4_e1", name: "Peso muerto rumano", sets: 3, minR: 8, maxR: 10, setup: "Espalda neutra · Bisagra de cadera", desc: "Lleva la cadera hacia atrás con barra pegada a los muslos hasta sentir estiramiento en isquios y sube apretando glúteo." },
+          { id: "d4_e2", name: "Hip thrust", sets: 3, minR: 8, maxR: 10, setup: "Escápulas en banco · Mirada al frente", desc: "Empuja con los talones hasta alinear torso y muslos con retroversión pélvica arriba." },
+          { id: "d4_e5", name: "Curl femoral", sets: 3, minR: 12, maxR: 15, setup: "Máquina · Flexión de rodilla", desc: "Pega la cadera al banco, flexiona rápido y baja controlado sintiendo el isquiotibial." },
+          { id: "d2_e4", name: "Abducciones en máquina", sets: 3, minR: 15, maxR: 20, setup: "Glúteo medio", desc: "Abre las piernas con control sintiendo el lateral de la cadera y evita dejar caer el peso al cerrar." },
+          { id: "d2_e5", name: "Aducciones en máquina", sets: 3, minR: 15, maxR: 20, setup: "Aductores", desc: "Junta las rodillas apretando 1 segundo en el centro y abre lento controlando la tensión." },
+          { id: "d3d_gem", name: "Gemelos en prensa inclinada", sets: 3, minR: 12, maxR: 15, setup: "Pies abajo · Rodilla con micro-desbloqueo", desc: "Coloca las puntas de los pies en el borde inferior de la prensa. Baja controlado haciendo una pausa de 1 s en estiramiento y empuja fuerte con la punta del pie." },
+          { id: "d2_e6", name: "Dead Bug", sets: 3, minR: 10, maxR: 12, setup: "Cada pierna · Estabilidad core", desc: "Zona lumbar pegada al suelo en todo momento; extiende pierna y brazo contrario sin arquear la espalda." }
+        ]
+      },
+      3: {
+        ...ROUTINE_4D[3],
+        title: "Día 3 · Torso B"
+      }
+    };
+
+    const STORE_KEY = "synergym_alex_state_v1";
+    let state = loadState();
+    let currentMode = state.mode === 3 ? 3 : 4;
+    let currentTab = 1;
+    let timerInterval = null;
+    let baseSeconds = 90;
+    let timerLeft = 90;
+    let audioCtx = null;
+
+    function getActiveRoutine() {
+      return currentMode === 3 ? ROUTINE_3D : ROUTINE_4D;
+    }
+
+    function normalizeState(raw) {
+      const safe = (raw && typeof raw === "object" && !Array.isArray(raw)) ? raw : {};
+      return {
+        weights: (safe.weights && typeof safe.weights === "object" && !Array.isArray(safe.weights)) ? safe.weights : {},
+        history: Array.isArray(safe.history) ? safe.history : [],
+        mode: safe.mode === 3 ? 3 : 4
+      };
+    }
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORE_KEY);
+        if (saved) return normalizeState(JSON.parse(saved));
+      } catch (e) {}
+      return { weights: {}, history: [], mode: 4 };
+    }
+
+    function saveState() {
+      localStorage.setItem(STORE_KEY, JSON.stringify(state));
+    }
+
+    function unlockAudio() {
+      if (!audioCtx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) audioCtx = new AudioCtx();
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+    }
+
+    function playBeep() {
+      try {
+        unlockAudio();
+        if (audioCtx) {
+          [0, 0.22].forEach((delay) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(880, audioCtx.currentTime + delay);
+            gain.gain.setValueAtTime(0.001, audioCtx.currentTime + delay);
+            gain.gain.exponentialRampToValueAtTime(0.35, audioCtx.currentTime + delay + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + 0.18);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(audioCtx.currentTime + delay);
+            osc.stop(audioCtx.currentTime + delay + 0.2);
+          });
+        }
+        if (navigator.vibrate) {
+          navigator.vibrate([150, 80, 150]);
+        }
+      } catch (_) {}
+    }
+
+    function scrollToCrono() {
+      const el = document.getElementById("cronoCard");
+      if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function highlightPreset(sec) {
+      [60, 90, 120].forEach((p) => {
+        const btn = document.getElementById("preset-" + p);
+        if (!btn) return;
+        if (p === sec) {
+          btn.className = "py-2 rounded-xl bg-emerald-500/20 text-xs font-bold border border-emerald-500/40 text-emerald-300 active:scale-95 transition";
+        } else {
+          btn.className = "py-2 rounded-xl bg-slate-800/90 text-xs font-bold border border-white/10 text-slate-200 active:scale-95 transition";
+        }
+      });
+    }
+
+    function selectPreset(sec) {
+      stopTimer();
+      baseSeconds = sec;
+      timerLeft = sec;
+      highlightPreset(sec);
+      updateTimerDisplay();
+    }
+
+    function adjustTimer(delta) {
+      timerLeft = Math.max(0, timerLeft + delta);
+      if (timerInterval === null) {
+        baseSeconds = Math.max(15, timerLeft || baseSeconds);
+      }
+      updateTimerDisplay();
+    }
+
+    function toggleTimer() {
+      unlockAudio();
+      if (timerInterval !== null) {
+        stopTimer();
+        return;
+      }
+      if (timerLeft <= 0) timerLeft = baseSeconds;
+      const startBtn = document.getElementById("cronoStartBtn");
+      if (startBtn) startBtn.textContent = "Pausar";
+      updateTimerDisplay();
+      timerInterval = setInterval(() => {
+        timerLeft = Math.max(0, timerLeft - 1);
+        updateTimerDisplay();
+        if (timerLeft === 0) {
+          stopTimer();
+          playBeep();
+          const disp = document.getElementById("timerDisplay");
+          if (disp) disp.textContent = "¡Listo!";
+          const hdr = document.getElementById("headerTimer");
+          if (hdr) hdr.textContent = "¡Listo!";
+        }
+      }, 1000);
+    }
+
+    function resetTimer() {
+      stopTimer();
+      timerLeft = baseSeconds;
+      updateTimerDisplay();
+    }
+
+    function stopTimer() {
+      if (timerInterval) clearInterval(timerInterval);
+      timerInterval = null;
+      const startBtn = document.getElementById("cronoStartBtn");
+      if (startBtn) startBtn.textContent = "Iniciar";
+      updateTimerDisplay();
+    }
+
+    function updateTimerDisplay() {
+      const m = String(Math.floor(timerLeft / 60)).padStart(2, "0");
+      const s = String(timerLeft % 60).padStart(2, "0");
+      const formatted = `${m}:${s}`;
+      const disp = document.getElementById("timerDisplay");
+      const hdr = document.getElementById("headerTimer");
+      if (disp) {
+        disp.textContent = formatted;
+        disp.className = "text-4xl font-extrabold tabular-nums leading-none " + (
+          timerLeft === 0 ? "text-rose-400" :
+          (timerLeft <= 10 && timerInterval !== null ? "text-amber-400" : "text-emerald-400")
+        );
+      }
+      if (hdr) hdr.textContent = formatted;
+    }
+
+    function getExData(ex) {
+      if (!state.weights[ex.id] || !Array.isArray(state.weights[ex.id].sets)) {
+        state.weights[ex.id] = {
+          sets: Array.from({ length: ex.sets }, () => ({ w: 10, r: ex.minR, done: false })),
+          note: (state.weights[ex.id] && state.weights[ex.id].note) || ""
+        };
+      }
+      if (typeof state.weights[ex.id].note === "undefined") {
+        state.weights[ex.id].note = "";
+      }
+      return state.weights[ex.id];
+    }
+
+    function updateNote(exId, val) {
+      const ex = findEx(exId);
+      if (!ex) return;
+      const data = getExData(ex);
+      data.note = val;
+      saveState();
+    }
+
+    function setMode(m) {
+      currentMode = m === 3 ? 3 : 4;
+      state.mode = currentMode;
+      saveState();
+      if (currentTab !== "hist" && currentTab > currentMode) {
+        currentTab = 1;
+      }
+      updateModeUI();
+      buildBottomNav();
+      setTab(currentTab);
+    }
+
+    function updateModeUI() {
+      const lbl = document.getElementById("headerModeLabel");
+      if (lbl) lbl.textContent = currentMode === 3 ? "3 Días" : "4 Días";
+      const b4 = document.getElementById("modeBtn-4");
+      const b3 = document.getElementById("modeBtn-3");
+      if (b4 && b3) {
+        if (currentMode === 4) {
+          b4.className = "px-2 py-1 rounded-md bg-emerald-500 text-slate-950 transition";
+          b3.className = "px-2 py-1 rounded-md text-slate-400 hover:text-white transition";
+        } else {
+          b3.className = "px-2 py-1 rounded-md bg-emerald-500 text-slate-950 transition";
+          b4.className = "px-2 py-1 rounded-md text-slate-400 hover:text-white transition";
+        }
+      }
+    }
+
+    function buildBottomNav() {
+      const grid = document.getElementById("bottomNavGrid");
+      if (!grid) return;
+      const routine = getActiveRoutine();
+      const days = currentMode === 3 ? [1, 2, 3] : [1, 2, 3, 4];
+      grid.className = `max-w-md mx-auto grid ${currentMode === 3 ? "grid-cols-4" : "grid-cols-5"} gap-1`;
+      grid.innerHTML =
+        days.map(d => `
+          <button type="button" onclick="setTab(${d})" id="nav-${d}" class="nav-btn py-1.5 rounded-xl text-[11px] font-semibold flex flex-col items-center gap-0.5 transition">
+            <span>D${d}</span>
+            <span class="text-[9px] opacity-75">${routine[d].shortLabel}</span>
+          </button>
+        `).join("") +
+        `<button type="button" onclick="setTab('hist')" id="nav-hist" class="nav-btn py-1.5 rounded-xl text-[11px] font-semibold flex flex-col items-center gap-0.5 transition">
+          <span>📊</span><span class="text-[9px] opacity-75">Datos</span>
+        </button>`;
+    }
+
+    function setTab(t) {
+      currentTab = t;
+      document.querySelectorAll(".nav-btn").forEach(b => {
+        b.classList.remove("bg-emerald-500/20", "text-emerald-300", "border", "border-emerald-500/30");
+        b.classList.add("text-slate-400");
+      });
+      const active = document.getElementById("nav-" + t);
+      if (active) {
+        active.classList.add("bg-emerald-500/20", "text-emerald-300", "border", "border-emerald-500/30");
+        active.classList.remove("text-slate-400");
+      }
+      render();
+    }
+
+    function updateSet(exId, idx, field, delta, exactVal = null) {
+      const ex = findEx(exId);
+      if (!ex) return;
+      const data = getExData(ex);
+      let val = exactVal !== null ? parseFloat(exactVal) : parseFloat(data.sets[idx][field]) + delta;
+      if (isNaN(val) || val < 0) val = 0;
+      if (field === "w") val = Math.round(val * 10) / 10;
+      else val = Math.round(val);
+      data.sets[idx][field] = val;
+      saveState();
+      render();
+    }
+
+    function toggleDone(exId, idx) {
+      const ex = findEx(exId);
+      if (!ex) return;
+      const data = getExData(ex);
+      data.sets[idx].done = !data.sets[idx].done;
+      saveState();
+      render();
+    }
+
+    function findEx(id) {
+      const routines = [ROUTINE_4D, ROUTINE_3D];
+      for (const r of routines) {
+        for (const key of Object.keys(r)) {
+          const f = r[key].exercises.find(e => e.id === id);
+          if (f) return f;
+        }
+      }
+      return null;
+    }
+
+    function saveSession(day) {
+      const routine = getActiveRoutine();
+      const now = new Date();
+      const dateStr = now.toLocaleDateString("es-ES", { day: "2-digit", month: "2-digit", year: "numeric" });
+      const summary = routine[day].exercises.map(ex => {
+        const d = getExData(ex);
+        return {
+          name: ex.name,
+          sets: d.sets.map(s => `${s.w}kg×${s.r}`).join(" · "),
+          note: d.note || ""
+        };
+      });
+      state.history.unshift({
+        date: dateStr,
+        day: `${routine[day].title} (${currentMode}D)`,
+        summary
+      });
+      routine[day].exercises.forEach(ex => {
+        const d = getExData(ex);
+        d.sets.forEach(s => s.done = false);
+      });
+      saveState();
+      alert("Sesión guardada en tu historial local.");
+      setTab("hist");
+    }
+
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "synergym_alex_backup.json";
+      a.click();
+    }
+
+    function importJSON(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+            alert("El archivo JSON no tiene un formato válido.");
+            return;
+          }
+          if (!("weights" in parsed) && !("history" in parsed)) {
+            alert("El archivo JSON no contiene datos de Synergym.");
+            return;
+          }
+          state = normalizeState(parsed);
+          currentMode = state.mode === 3 ? 3 : 4;
+          saveState();
+          updateModeUI();
+          buildBottomNav();
+          alert("Copia restaurada correctamente.");
+          setTab(1);
+        } catch (err) {
+          alert("Archivo JSON no válido o dañado. Se mantienen tus datos actuales.");
+        } finally {
+          e.target.value = "";
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function openTechModal(exId) {
+      const ex = findEx(exId);
+      if (!ex) return;
+      document.getElementById("techTitle").textContent = ex.name;
+      document.getElementById("techDesc").textContent = ex.desc;
+      document.getElementById("techSetup").textContent = "⚙ " + ex.setup;
+      document.getElementById("techSvgBox").innerHTML = getSvgForExercise(exId);
+      const modal = document.getElementById("techModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeTechModal() {
+      const modal = document.getElementById("techModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function getSvgForExercise(id) {
+      const renderFigure = ({
+        backdrop = "",
+        joints,
+        limbs,
+        equipment = "",
+        phaseBadge,
+        cuePrimary,
+        cueSecondary
+      }) => {
+        const renderAnim = (anim) => {
+          if (!anim) return "";
+          if (anim.type === "rotate") {
+            return `<animateTransform attributeName="transform" type="rotate" values="${anim.values}" dur="${anim.dur || '2.5s'}" repeatCount="indefinite"/>`;
+          }
+          if (anim.type === "translate") {
+            return `<animateTransform attributeName="transform" type="translate" values="${anim.values}" dur="${anim.dur || '2.5s'}" repeatCount="indefinite"/>`;
+          }
+          return "";
+        };
+
+        const limbsHtml = (limbs || []).map(l => {
+          const animTag = renderAnim(l.anim);
+          if (l.kind === "poly") {
+            return `<g>${animTag}<polygon points="${l.points}" fill="${l.fill || 'url(#manBody)'}" stroke="${l.stroke || 'rgba(255,255,255,0.24)'}" stroke-width="1.1" stroke-linejoin="round"/></g>`;
+          }
+          const w = (l.width || 8) + (l.isTorso ? 1.5 : 0);
+          return `<g>${animTag}<path d="${l.d}" stroke="${l.stroke || (l.focus ? 'url(#focusMusc)' : 'url(#manLimb)')}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g>`;
+        }).join("\n");
+
+        const jointsHtml = (joints || []).map(j => {
+          const animTag = renderAnim(j.anim);
+          if (j.type === "head") {
+            const d = j.dir || 1;
+            const r = j.r || 9.5;
+            return `<g>${animTag}
+              <circle cx="${j.cx}" cy="${j.cy}" r="${r}" fill="url(#manBody)" stroke="rgba(255,255,255,0.35)" stroke-width="1.2"/>
+              <!-- Pelo masculino corto y definido -->
+              <path d="M${j.cx - r + 0.5},${j.cy - 1.5} A${r - 0.5},${r - 0.5} 0 0,1 ${j.cx + r - 0.5},${j.cy - 1.5} L${j.cx + r - 1.5},${j.cy - 4.5} Q${j.cx},${j.cy - 6.5} ${j.cx - r + 1.5},${j.cy - 4.5} Z" fill="#0f172a"/>
+              <!-- Ceja y ojo masculino -->
+              <line x1="${j.cx + d * 1.8}" y1="${j.cy - 3.2}" x2="${j.cx + d * 5.8}" y2="${j.cy - 2.6}" stroke="#0f172a" stroke-width="1.5" stroke-linecap="round"/>
+              <circle cx="${j.cx + d * 3.8}" cy="${j.cy - 0.8}" r="1.35" fill="#0f172a"/>
+              <!-- Boca recta/firme -->
+              <line x1="${j.cx + d * 1.8}" y1="${j.cy + 4.2}" x2="${j.cx + d * 5.4}" y2="${j.cy + 4.2}" stroke="#0f172a" stroke-width="1.4" stroke-linecap="round"/>
+            </g>`;
+          }
+          const fill = j.type === "focus" ? "#34d399" : "#22d3ee";
+          return `<g>${animTag}<circle cx="${j.cx}" cy="${j.cy}" r="${j.r || 3.2}" fill="${fill}" stroke="#090a0f" stroke-width="1.1"/></g>`;
+        }).join("\n");
+
+        return `
+          <svg viewBox="0 0 240 192" class="w-full h-full select-none">
+            <defs>
+              <linearGradient id="manBody" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#f8fafc"/>
+                <stop offset="100%" stop-color="#64748b"/>
+              </linearGradient>
+              <linearGradient id="manLimb" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#e2e8f0"/>
+                <stop offset="100%" stop-color="#475569"/>
+              </linearGradient>
+              <linearGradient id="focusMusc" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#34d399"/>
+                <stop offset="100%" stop-color="#059669"/>
+              </linearGradient>
+              <linearGradient id="gearGrad" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#38bdf8"/>
+                <stop offset="100%" stop-color="#0284c7"/>
+              </linearGradient>
+            </defs>
+
+            <!-- Suelo de referencia -->
+            <line x1="14" y1="156" x2="226" y2="156" stroke="#334155" stroke-width="2"/>
+            ${backdrop}
+            ${equipment}
+            ${limbsHtml}
+            ${jointsHtml}
+
+            <!-- Etiqueta de fase de movimiento -->
+            <rect x="12" y="10" width="96" height="16" rx="5" fill="rgba(16,185,129,0.14)" stroke="rgba(52,211,153,0.4)"/>
+            <text x="60" y="20.5" text-anchor="middle" fill="#6ee7b7" font-size="7.2" font-weight="700">${phaseBadge}</text>
+
+            <!-- Pie técnico con técnica del movimiento -->
+            <rect x="10" y="162" width="220" height="25" rx="6" fill="rgba(2,6,23,0.9)" stroke="rgba(255,255,255,0.1)"/>
+            <text x="120" y="173.5" text-anchor="middle" fill="#34d399" font-size="8.2" font-weight="700">${cuePrimary}</text>
+            <text x="120" y="182.5" text-anchor="middle" fill="#cbd5e1" font-size="7.1">${cueSecondary}</text>
+          </svg>`;
+      };
+
+      const mannequins = {
+        // 1. Press banca mancuernas
+        d1_e1: renderFigure({
+          phaseBadge: "EMPUJE HORIZONTAL",
+          equipment: `
+            <rect x="40" y="114" width="120" height="8" rx="4" fill="#1e293b" stroke="#475569"/>
+            <rect x="60" y="122" width="9" height="34" rx="2" fill="#334155"/>
+            <rect x="136" y="122" width="9" height="34" rx="2" fill="#334155"/>
+            <path d="M108,82 A22,22 0 0,1 124,96" stroke="#38bdf8" stroke-width="1.2" stroke-dasharray="2.5,2" fill="none"/>
+            <text x="129" y="88" fill="#38bdf8" font-size="7" font-weight="700">~45°</text>
+          `,
+          limbs: [
+            { kind: "poly", points: "62,102 122,104 122,114 62,114", fill: "url(#focusMusc)" },
+            { kind: "line", d: "M92,108 L122,108 L156,144", width: 8.5, anim: null },
+            { kind: "line", d: "M96,105 L108,84 L108,66", width: 7, anim: { type: "translate", values: "0,-15; 0,11; 0,-15", dur: "2.4s" } },
+            { kind: "poly", points: "99,58 117,58 117,66 99,66", fill: "url(#gearGrad)", anim: { type: "translate", values: "0,-15; 0,11; 0,-15", dur: "2.4s" } }
+          ],
+          joints: [
+            { cx: 52, cy: 105, r: 9.5, type: "head", dir: 1 },
+            { cx: 96, cy: 105, type: "focus" },
+            { cx: 108, cy: 84, type: "pivot", anim: { type: "translate", values: "0,-15; 0,11; 0,-15", dur: "2.4s" } },
+            { cx: 108, cy: 66, type: "pivot", anim: { type: "translate", values: "0,-15; 0,11; 0,-15", dur: "2.4s" } }
+          ],
+          cuePrimary: "TÉCNICA: RETRACCIÓN ESCAPULAR + TRAYECTORIA EN ARCO",
+          cueSecondary: "Baja mancuernas a la altura del pecho con codos a ~45° y sube sin chocarlas arriba"
+        }),
+
+        // 2. Jalón al pecho polea
+        d1_e2: renderFigure({
+          phaseBadge: "TRACCIÓN VERTICAL",
+          equipment: `
+            <rect x="126" y="16" width="9" height="140" rx="3" fill="#334155"/>
+            <rect x="82" y="16" width="53" height="7" rx="3" fill="#475569"/>
+            <rect x="78" y="114" width="40" height="8" rx="3" fill="#1e293b" stroke="#475569"/>
+            <rect x="92" y="122" width="9" height="34" rx="2" fill="#334155"/>
+            <line x1="96" y1="46" x2="96" y2="78" stroke="#34d399" stroke-width="1.2" stroke-dasharray="2.5,2"/>
+          `,
+          limbs: [
+            { kind: "poly", points: "89,68 103,68 100,114 92,114", fill: "url(#focusMusc)" },
+            { kind: "line", d: "M94,114 L82,156", width: 8.5 },
+            { kind: "line", d: "M98,114 L110,156", width: 8.5 },
+            { kind: "line", d: "M91,72 L70,48 L58,44", width: 7, anim: { type: "translate", values: "0,0; 0,32; 0,0", dur: "2.4s" } },
+            { kind: "line", d: "M101,72 L120,48 L124,44", width: 7, anim: { type: "translate", values: "0,0; 0,32; 0,0", dur: "2.4s" } },
+            { kind: "line", d: "M58,44 L124,44", width: 4.2, stroke: "url(#gearGrad)", anim: { type: "translate", values: "0,0; 0,32; 0,0", dur: "2.4s" } }
+          ],
+          joints: [
+            { cx: 96, cy: 57, r: 9.5, type: "head", dir: 1 },
+            { cx: 96, cy: 74, type: "focus" },
+            { cx: 70, cy: 48, type: "pivot", anim: { type: "translate", values: "0,0; 0,32; 0,0", dur: "2.4s" } },
+            { cx: 120, cy: 48, type: "pivot", anim: { type: "translate", values: "0,0; 0,32; 0,0", dur: "2.4s" } }
+          ],
+          cuePrimary: "TÉCNICA: PECHO ALTO + CODOS HACIA ABAJO Y ADELANTE",
+          cueSecondary: "Inicia tirando de escápulas/codos hacia la parte alta del pecho sin balancear el torso"
+        }),
+
+        // 3. Remo en polea baja
+        d1_e3: renderFigure({
+          phaseBadge: "TRACCIÓN HORIZONTAL",
+          equipment: `
+            <rect x="30" y="128" width="11" height="28" rx="3" fill="#334155"/>
+            <rect x="41" y="140" width="24" height="9" rx="3" fill="#475569"/>
+            <rect x="78" y="122" width="38" height="8" rx="3" fill="#1e293b"/>
+            <line x1="60" y1="118" x2="96" y2="88" stroke="#38bdf8" stroke-width="1.2" stroke-dasharray="2.5,2"/>
+          `,
+          limbs: [
+            { kind: "poly", points: "97,74 111,74 108,122 100,122", fill: "url(#focusMusc)" },
+            { kind: "line", d: "M104,122 L134,132 L154,156", width: 8.5 },
+            { kind: "line", d: "M102,78 L84,92", width: 7, anim: { type: "translate", values: "0,0; -22,4; 0,0", dur: "2.4s" } },
+            { kind: "poly", points: "79,86 91,86 91,98 79,98", fill: "url(#gearGrad)", anim: { type: "translate", values: "0,0; -22,4; 0,0", dur: "2.4s" } }
+          ],
+          joints: [
+            { cx: 104, cy: 63, r: 9.5, type: "head", dir: -1 },
+            { cx: 104, cy: 86, type: "focus" },
+            { cx: 104, cy: 122, type: "pivot" },
+            { cx: 84, cy: 92, type: "pivot", anim: { type: "translate", values: "0,0; -22,4; 0,0", dur: "2.4s" } }
+          ],
+          cuePrimary: "TÉCNICA: ESPALDA NEUTRA + TIRO HACIA EL OMBLIGO",
+          cueSecondary: "Mantén el tronco estable, lleva el agarre al abdomen y junta escápulas sin encoger hombros"
+        }),
+
+        // 4. Apertura pectoral polea
+        d1_e4: renderFigure({
+          phaseBadge: "ADUCCIÓN HORIZONTAL",
+          equipment: `
+            <rect x="26" y="20" width="8" height="136" rx="3" fill="#334155"/>
+            <rect x="186" y="20" width="8" height="136" rx="3" fill="#334155"/>
+            <path d="M68,86 A44,30 0 0,1 148,86" stroke="#34d399" stroke-width="1.2" stroke-dasharray="2.5,2" fill="none"/>
+          `,
+          limbs: [
+            { kind: "poly", points: "101,62 115,62 112,108 104,108", fill: "url(#focusMusc)" },
+            { kind: "line", d: "M106,108 L96,156", width: 8.5 },
+            { kind: "line", d: "M110,108 L120,156", width: 8.5 },
+            { kind: "line", d: "M104,70 L64,74 L52,86", width: 6.5, stroke: "url(#gearGrad)", anim: { type: "translate", values: "0,0; 24,2; 0,0", dur: "2.4s" } },
+            { kind: "line", d: "M112,70 L152,74 L164,86", width: 6.5, stroke: "url(#gearGrad)", anim: { type: "translate", values: "0,0; -24,2; 0,0", dur: "2.4s" } }
+          ],
+          joints: [
+            { cx: 108, cy: 51, r: 9.5, type: "head", dir: 1 },
+            { cx: 108, cy: 76, type: "focus" },
+            { cx: 64, cy: 74, type: "pivot", anim: { type: "translate", values: "0,0; 24,2; 0,0", dur: "2.4s" } },
+            { cx: 152, cy: 74, type: "pivot", anim: { type: "translate", values: "0,0; -24,2; 0,0", dur: "2.4s" } }
+          ],
+          cuePrimary: "TÉCNICA: ÁNGULO DE CODO FIJO + ARCO AMPLIO DE PECHO",
+          cueSecondary: "No conviertas el movimiento en press: mantén una leve flexión fija y junta manos al frente"
+        }),
+
+        // 5. Elevación lateral unilateral polea
+        d1_e5: renderFigure({
+          phaseBadge: "ABDUCCIÓN DE HOMBRO",
+          equipment: `
+            <rect x="32" y="20" width="8" height="136" rx="3" fill="#334155"/>
+            <path d="M112,70 L112,34 A36,36 0 0,0 76,70" stroke="#34d399" stroke-width="1.2" stroke-dasharray="2.5,2" fill="none"/>
+          `,
+          limbs: [
+            { kind: "poly", points: "111,64 125,64 122,108 114,108", fill: "url(#manBody)" },
+            { kind: "line", d: "M116,108 L108,156", width: 8.5 },
+            { kind: "line", d: "M120,108 L128,156", width: 8.5 },
+            { kind: "line", d: "M40,124 L94,108", width: 2, stroke: "#94a3b8" },
+            { kind: "line", d: "M112,70 L78,106", width: 8, focus: true, anim: { type: "rotate", values: "0 112 70; -68 112 70; 0 112 70", dur: "2.3s" } }
+          ],
+          joints: [
+            { cx: 118, cy: 53, r: 9.5, type: "head", dir: -1 },
+            { cx: 112, cy: 70, type: "focus" },
+            { cx: 78, cy: 106, type: "pivot", anim: { type: "rotate", values: "0 112 70; -68 112 70; 0 112 70", dur: "2.3s" } }
+          ],
+          cuePrimary: "TÉCNICA: CODO GUÍA HASTA ALTURA DE HOMBRO",
+          cueSecondary: "Sube lateralmente sin encoger el trapecio ni usar balanceo de cadera; baja controlado"
+        }),
+
+        // 6. Curl bíceps inclinado en banco
+        d1_e6: renderFigure({
+          phaseBadge: "FLEXIÓN DE CODO",
+          equipment: `
+            <path d="M72,138 L112,76 L124,82 L86,144 Z" fill="#1e293b" stroke="#475569"/>
+            <rect x="76" y="138" width="9" height="18" rx="2" fill="#334155"/>
+            <path d="M96,118 A28,28 0 0,1 116,96" stroke="#38bdf8" stroke-width="1.2" stroke-dasharray="2.5,2" fill="none"/>
+          `,
+          limbs: [
+            { kind: "line", d: "M112,78 L88,124", width: 12 },
+            { kind: "line", d: "M88,124 L116,134 L126,156", width: 8.5 },
+            { kind: "line", d: "M106,86 L96,118", width: 7.5, focus: true },
+            { kind: "line", d: "M96,118 L112,144", width: 7, stroke: "url(#gearGrad)", anim: { type: "rotate", values: "0 96 118; -112 96 118; 0 96 118", dur: "2.3s" } }
+          ],
+          joints: [
+            { cx: 118, cy: 67, r: 9.5, type: "head", dir: 1 },
+            { cx: 96, cy: 118, type: "focus" },
+            { cx: 112, cy: 144, type: "pivot", anim: { type: "rotate", values: "0 96 118; -112 96 118; 0 96 118", dur: "2.3s" } }
+          ],
+          cuePrimary: "TÉCNICA: CODO ATRÁS FIJO + ESTIRAMIENTO DE CABEZA LARGA",
+          cueSecondary: "Mantén el codo pegado sin adelantarlo al subir y estira del todo el bíceps al bajar"
+        }),
+
+        // 7. Crunch reverso en silla del capitán
+        d1_e7: renderFigure({
+          phaseBadge: "RETROVERSIÓN PÉLVICA",
+          equipment: `
+            <rect x="42" y="18" width="11" height="138" rx="3" fill="#334155"/>
+            <rect x="53" y="42" width="16" height="68" rx="5" fill="#1e293b" stroke="#475569"/>
+            <rect x="53" y="68" width="46" height="9" rx="3" fill="#0f172a" stroke="#38bdf8"/>
+          `,
+          limbs: [
+            { kind: "line", d: "M84,48 L94,76", width: 11 },
+            { kind: "line", d: "M94,76 L92,102", width: 11, focus: true },
+            { kind: "line", d: "M86,102 L94,136 L86,156", width: 9, focus: true, anim: { type: "rotate", values: "0 86 102; -82 86 102; 0 86 102", dur: "2.8s" } }
+          ],
+          joints: [
+            { cx: 88, cy: 36, r: 9.5, type: "head", dir: 1 },
+            { cx: 92, cy: 88, type: "focus" },
+            { cx: 86, cy: 102, type: "pivot" },
+            { cx: 94, cy: 136, type: "pivot", anim: { type: "rotate", values: "0 86 102; -82 86 102; 0 86 102", dur: "2.8s" } }
+          ],
+          cuePrimary: "TÉCNICA: DESPEGAR PELVIS/CADERA DEL RESPALDO",
+          cueSecondary: "No solo subas rodillas: enrolla la pelvis hacia arriba con control y baja sin balancear"
+        }),
+
+        // Sentadilla barra Smith (d2_e1)
+        d2_e1: renderFigure({
+          phaseBadge: "EMPUJE DE PIERNA",
+          equipment: `
+            <line x1="68" y1="16" x2="68" y2="156" stroke="#475569" stroke-width="3"/>
+            <line x1="152" y1="16" x2="152" y2="156" stroke="#475569" stroke-width="3"/>
+            <rect x="54" y="152" width="112" height="4" rx="2" fill="#334155"/>
+          `,
+          limbs: [
+            { kind: "line", d: "M110,58 L114,96", width: 12, anim: { type: "translate", values: "0,0; 0,26; 0,0", dur: "2.6s" } },
+            { kind: "line", d: "M66,62 L154,62", width: 4.5, stroke: "url(#gearGrad)", anim: { type: "translate", values: "0,0; 0,26; 0,0", dur: "2.6s" } },
+            { kind: "line", d: "M114,96 L128,124 L118,156", width: 9.5, focus: true }
+          ],
+          joints: [
+            { cx: 110, cy: 48, r: 9.5, type: "head", dir: 1, anim: { type: "translate", values: "0,0; 0,26; 0,0", dur: "2.6s" } },
+            { cx: 128, cy: 124, type: "focus" },
+            { cx: 114, cy: 96, type: "pivot" }
+          ],
+          cuePrimary: "TÉCNICA: DESCENSO CONTROLADO + RODILLA ALINEADA",
+          cueSecondary: "Pies ligeramente adelantados, tronco firme y empuje parejo con toda la planta"
+        }),
+
+        // Sentadilla búlgara (d2_e2)
+        d2_e2: renderFigure({
+          phaseBadge: "UNILATERAL PIERNA",
+          equipment: `
+            <rect x="148" y="114" width="38" height="10" rx="3" fill="#1e293b" stroke="#475569"/>
+            <rect x="162" y="124" width="8" height="32" rx="2" fill="#334155"/>
+          `,
+          limbs: [
+            { kind: "line", d: "M148,118 L126,132 L118,156", width: 8.5 },
+            { kind: "line", d: "M88,58 L94,96", width: 11, anim: { type: "translate", values: "0,0; 0,22; 0,0", dur: "2.6s" } },
+            { kind: "line", d: "M94,96 L74,124 L76,156", width: 9.5, focus: true, anim: { type: "translate", values: "0,0; 0,22; 0,0", dur: "2.6s" } }
+          ],
+          joints: [
+            { cx: 88, cy: 48, r: 9.5, type: "head", dir: 1, anim: { type: "translate", values: "0,0; 0,22; 0,0", dur: "2.6s" } },
+            { cx: 74, cy: 124, type: "focus", anim: { type: "translate", values: "0,0; 0,22; 0,0", dur: "2.6s" } },
+            { cx: 94, cy: 96, type: "pivot", anim: { type: "translate", values: "0,0; 0,22; 0,0", dur: "2.6s" } }
+          ],
+          cuePrimary: "TÉCNICA: ESTABILIDAD DE CADERA + DESCENSO VERTICAL",
+          cueSecondary: "Apoya bien el pie delantero y baja controlado sin que la rodilla colapse hacia dentro"
+        }),
+
+        // Extensión cuádriceps (d2_e3)
+        d2_e3: renderFigure({
+          phaseBadge: "EXTENSIÓN DE RODILLA",
+          equipment: `
+            <path d="M66,76 L112,102 L106,114 L60,88 Z" fill="#1e293b" stroke="#475569"/>
+            <rect x="102" y="104" width="24" height="9" rx="3" fill="#1e293b"/>
+            <rect x="82" y="108" width="10" height="48" rx="2" fill="#334155"/>
+          `,
+          limbs: [
+            { kind: "line", d: "M74,72 L106,104", width: 11 },
+            { kind: "line", d: "M114,106 L146,114", width: 9, focus: true, anim: { type: "rotate", values: "52 114 106; -8 114 106; 52 114 106", dur: "2.3s" } }
+          ],
+          joints: [
+            { cx: 68, cy: 64, r: 9.5, type: "head", dir: 1 },
+            { cx: 114, cy: 106, type: "focus" },
+            { cx: 140, cy: 113, type: "pivot", anim: { type: "rotate", values: "52 114 106; -8 114 106; 52 114 106", dur: "2.3s" } }
+          ],
+          cuePrimary: "TÉCNICA: CONTRACCIÓN ARRIBA + EXCÉNTRICO LENTO",
+          cueSecondary: "Sujétate firme al asiento, extiende sin golpear y baja en 2 segundos manteniendo la tensión"
+        }),
+
+        // Abducciones en máquina (d2_e4)
+        d2_e4: renderFigure({
+          phaseBadge: "ABDUCCIÓN DE CADERA",
+          equipment: `
+            <rect x="96" y="54" width="12" height="54" rx="3" fill="#1e293b" stroke="#475569"/>
+            <rect x="104" y="104" width="32" height="9" rx="3" fill="#1e293b"/>
+            <rect x="114" y="113" width="10" height="43" rx="2" fill="#334155"/>
+          `,
+          limbs: [
+            { kind: "line", d: "M114,54 L118,104", width: 11 },
+            { kind: "line", d: "M122,106 L154,120 L154,154", width: 9, focus: true, anim: { type: "rotate", values: "0 122 106; -28 122 106; 0 122 106", dur: "2.2s" } }
+          ],
+          joints: [
+            { cx: 114, cy: 44, r: 9.5, type: "head", dir: 1 },
+            { cx: 122, cy: 106, type: "focus" },
+            { cx: 148, cy: 118, type: "pivot", anim: { type: "rotate", values: "0 122 106; -28 122 106; 0 122 106", dur: "2.2s" } }
+          ],
+          cuePrimary: "TÉCNICA: APERTURA CONTROLADA + FRENO AL CERRAR",
+          cueSecondary: "Lleva la rodilla hacia fuera con glúteo medio y controla el regreso sin dejar caer las placas"
+        }),
+
+        // Aducciones en máquina (d2_e5)
+        d2_e5: renderFigure({
+          phaseBadge: "ADUCCIÓN DE CADERA",
+          equipment: `
+            <rect x="96" y="54" width="12" height="54" rx="3" fill="#1e293b" stroke="#475569"/>
+            <rect x="104" y="104" width="32" height="9" rx="3" fill="#1e293b"/>
+            <rect x="114" y="113" width="10" height="43" rx="2" fill="#334155"/>
+          `,
+          limbs: [
+            { kind: "line", d: "M114,54 L118,104", width: 11 },
+            { kind: "line", d: "M122,106 L154,120 L154,154", width: 9, focus: true, anim: { type: "rotate", values: "-28 122 106; 0 122 106; -28 122 106", dur: "2.2s" } }
+          ],
+          joints: [
+            { cx: 114, cy: 44, r: 9.5, type: "head", dir: 1 },
+            { cx: 122, cy: 106, type: "focus" },
+            { cx: 148, cy: 118, type: "pivot", anim: { type: "rotate", values: "-28 122 106; 0 122 106; -28 122 106", dur: "2.2s" } }
+          ],
+          cuePrimary: "TÉCNICA: CIERRE CON PAUSA + APERTURA LENTA",
+          cueSecondary: "Junta las rodillas con firmeza, haz pausa breve al cerrar y abre despacio estirando aductores"
+        }),
+
+        // Dead Bug (d2_e6)
+        d2_e6: renderFigure({
+          phaseBadge: "ANTI-EXTENSIÓN CORE",
+          equipment: `
+            <line x1="46" y1="138" x2="132" y2="138" stroke="#38bdf8" stroke-width="1.2" stroke-dasharray="2.5,2"/>
+          `,
+          limbs: [
+            { kind: "line", d: "M66,138 L126,138", width: 11, focus: true },
+            { kind: "line", d: "M74,134 L112,134", width: 6.5, stroke: "url(#gearGrad)", anim: { type: "rotate", values: "0 74 134; -75 74 134; 0 74 134", dur: "2.5s" } },
+            { kind: "line", d: "M126,138 L156,110 L178,128", width: 8.5, anim: { type: "rotate", values: "0 126 138; -55 126 138; 0 126 138", dur: "2.5s" } }
+          ],
+          joints: [
+            { cx: 56, cy: 138, r: 9.5, type: "head", dir: 1 },
+            { cx: 96, cy: 138, type: "focus" },
+            { cx: 74, cy: 134, type: "pivot" },
+            { cx: 126, cy: 138, type: "pivot" }
+          ],
+          cuePrimary: "TÉCNICA: LUMBAR PEGADA + COORDINACIÓN CRUZADA",
+          cueSecondary: "Extiende brazo y pierna contrarios solo hasta donde la zona lumbar no se despegue del suelo"
+        }),
+
+        // Dominada asistida (d3_e1)
+        d3_e1: renderFigure({
+          phaseBadge: "TRACCIÓN VERTICAL",
+          equipment: `
+            <rect x="64" y="24" width="112" height="6" rx="3" fill="#475569"/>
+            <rect x="102" y="130" width="36" height="9" rx="3" fill="#1e293b" stroke="#38bdf8"/>
+          `,
+          limbs: [
+            { kind: "poly", points: "113,64 127,64 124,108 116,108", fill: "url(#focusMusc)", anim: { type: "translate", values: "0,22; 0,-4; 0,22", dur: "2.6s" } },
+            { kind: "line", d: "M116,70 L84,28", width: 7.5, anim: { type: "translate", values: "0,22; 0,-4; 0,22", dur: "2.6s" } },
+            { kind: "line", d: "M124,70 L156,28", width: 7.5, anim: { type: "translate", values: "0,22; 0,-4; 0,22", dur: "2.6s" } },
+            { kind: "line", d: "M120,108 L120,132", width: 8.5, anim: { type: "translate", values: "0,22; 0,-4; 0,22", dur: "2.6s" } }
+          ],
+          joints: [
+            { cx: 120, cy: 54, r: 9.5, type: "head", dir: 1, anim: { type: "translate", values: "0,22; 0,-4; 0,22", dur: "2.6s" } },
+            { cx: 120, cy: 78, type: "focus", anim: { type: "translate", values: "0,22; 0,-4; 0,22", dur: "2.6s" } }
+          ],
+          cuePrimary: "TÉCNICA: RECORRIDO COMPLETO SIN BLOQUEO BRUSCO",
+          cueSecondary: "Baja estirando el dorsal sin soltar la tensión de golpe y sube llevando el pecho hacia la barra"
+        }),
+
+        // Press hombro sentado (d3_e2)
+        d3_e2: renderFigure({
+          phaseBadge: "EMPUJE VERTICAL",
+          equipment: `
+            <path d="M92,148 L104,76 L115,78 L104,148 Z" fill="#1e293b" stroke="#475569"/>
+            <line x1="124" y1="52" x2="124" y2="78" stroke="#34d399" stroke-width="1.2" stroke-dasharray="2.5,2"/>
+          `,
+          limbs: [
+            { kind: "poly", points: "101,76 115,76 109,116 99,116", fill: "url(#focusMusc)" },
+            { kind: "line", d: "M104,116 L132,126 L134,156", width: 8.5 },
+            { kind: "line", d: "M108,82 L124,74 L124,52", width: 7, stroke: "url(#gearGrad)", anim: { type: "translate", values: "0,0; 0,-22; 0,0", dur: "2.4s" } }
+          ],
+          joints: [
+            { cx: 114, cy: 64, r: 9.5, type: "head", dir: 1 },
+            { cx: 108, cy: 82, type: "focus" },
+            { cx: 124, cy: 74, type: "pivot", anim: { type: "translate", values: "0,0; 0,-22; 0,0", dur: "2.4s" } }
+          ],
+          cuePrimary: "TÉCNICA: CORE FIRME + EMPUJE HACIA ARRIBA/DENTRO",
+          cueSecondary: "Mantén costillas conectadas con la pelvis y evita hiperextender la zona lumbar al subir"
+        }),
+
+        // Press banca inclinado (d3_e3)
+        d3_e3: renderFigure({
+          phaseBadge: "EMPUJE INCLINADO",
+          equipment: `
+            <path d="M46,126 L92,98 L154,98 L154,108 L94,108 L52,134 Z" fill="#1e293b" stroke="#475569"/>
+            <text x="72" y="92" fill="#38bdf8" font-size="7" font-weight="700">30°</text>
+          `,
+          limbs: [
+            { kind: "line", d: "M66,102 L124,102", width: 11, focus: true },
+            { kind: "line", d: "M124,102 L152,140", width: 8.5 },
+            { kind: "line", d: "M88,101 L98,78 L98,58", width: 7, stroke: "url(#gearGrad)", anim: { type: "translate", values: "0,-14; 0,10; 0,-14", dur: "2.4s" } }
+          ],
+          joints: [
+            { cx: 58, cy: 96, r: 9.5, type: "head", dir: 1 },
+            { cx: 88, cy: 101, type: "focus" },
+            { cx: 98, cy: 78, type: "pivot", anim: { type: "translate", values: "0,-14; 0,10; 0,-14", dur: "2.4s" } }
+          ],
+          cuePrimary: "TÉCNICA: BANCO A 30° + ESCÁPULAS RETRAÍDAS",
+          cueSecondary: "Baja controlado hacia la parte alta del pectoral y empuja sin despegar hombros del respaldo"
+        }),
+
+        // Face pull polea (d3_e4)
+        d3_e4: renderFigure({
+          phaseBadge: "ROTACIÓN EXTERNA",
+          equipment: `
+            <rect x="32" y="20" width="8" height="136" rx="3" fill="#334155"/>
+            <path d="M96,54 A16,16 0 0,1 92,44" stroke="#34d399" stroke-width="1.3" fill="none"/>
+          `,
+          limbs: [
+            { kind: "poly", points: "117,64 131,64 128,110 120,110", fill: "url(#manBody)" },
+            { kind: "line", d: "M122,110 L112,156", width: 8.5 },
+            { kind: "line", d: "M126,110 L136,156", width: 8.5 },
+            { kind: "line", d: "M40,54 L96,54", width: 2.2, stroke: "#94a3b8" },
+            { kind: "line", d: "M120,72 L96,54 L92,44", width: 7, focus: true, anim: { type: "translate", values: "0,0; 18,-4; 0,0", dur: "2.3s" } }
+          ],
+          joints: [
+            { cx: 124, cy: 54, r: 9.5, type: "head", dir: -1 },
+            { cx: 96, cy: 54, type: "focus", anim: { type: "translate", values: "0,0; 18,-4; 0,0", dur: "2.3s" } },
+            { cx: 92, cy: 44, type: "pivot", anim: { type: "translate", values: "0,0; 18,-4; 0,0", dur: "2.3s" } }
+          ],
+          cuePrimary: "TÉCNICA: TIRO A LA FRENTE + MANOS HACIA ATRÁS",
+          cueSecondary: "Abre los codos y gira las manos hacia atrás al final para activar deltoides posterior y trapecio"
+        }),
+
+        // Pull over polea (d3_e5)
+        d3_e5: renderFigure({
+          phaseBadge: "EXTENSIÓN DE HOMBRO",
+          equipment: `
+            <rect x="164" y="20" width="8" height="136" rx="3" fill="#334155"/>
+            <path d="M104,70 A44,44 0 0,1 142,102" stroke="#34d399" stroke-width="1.2" stroke-dasharray="2.5,2" fill="none"/>
+          `,
+          limbs: [
+            { kind: "poly", points: "97,64 111,64 108,110 100,110", fill: "url(#focusMusc)" },
+            { kind: "line", d: "M102,110 L94,156", width: 8.5 },
+            { kind: "line", d: "M106,110 L114,156", width: 8.5 },
+            { kind: "line", d: "M104,70 L104,114", width: 7.5, stroke: "url(#gearGrad)", anim: { type: "rotate", values: "-65 104 70; 22 104 70; -65 104 70", dur: "2.4s" } }
+          ],
+          joints: [
+            { cx: 104, cy: 54, r: 9.5, type: "head", dir: 1 },
+            { cx: 104, cy: 86, type: "focus" },
+            { cx: 104, cy: 70, type: "pivot" }
+          ],
+          cuePrimary: "TÉCNICA: BRAZOS SEMIRRECTOS + EMPUJE DESDE DORSAL",
+          cueSecondary: "Lleva el agarre hacia los muslos manteniendo el torso estable sin doblar en exceso los codos"
+        }),
+
+        // Extensión tríceps en polea alta (d3_e6)
+        d3_e6: renderFigure({
+          phaseBadge: "EXTENSIÓN DE CODO",
+          equipment: `
+            <rect x="158" y="20" width="8" height="136" rx="3" fill="#334155"/>
+            <path d="M104,96 A28,28 0 0,1 124,116" stroke="#34d399" stroke-width="1.2" stroke-dasharray="2.5,2" fill="none"/>
+          `,
+          limbs: [
+            { kind: "poly", points: "97,64 111,64 108,110 100,110", fill: "url(#manBody)" },
+            { kind: "line", d: "M102,110 L94,156", width: 8.5 },
+            { kind: "line", d: "M106,110 L114,156", width: 8.5 },
+            { kind: "line", d: "M104,72 L104,96", width: 7 },
+            { kind: "line", d: "M104,96 L104,124", width: 7.5, focus: true, anim: { type: "rotate", values: "-55 104 96; 12 104 96; -55 104 96", dur: "2.2s" } }
+          ],
+          joints: [
+            { cx: 104, cy: 54, r: 9.5, type: "head", dir: 1 },
+            { cx: 104, cy: 96, type: "focus" },
+            { cx: 104, cy: 124, type: "pivot", anim: { type: "rotate", values: "-55 104 96; 12 104 96; -55 104 96", dur: "2.2s" } }
+          ],
+          cuePrimary: "TÉCNICA: CODOS PEGADOS + BLOQUEO SIN BALANCEO",
+          cueSecondary: "Fija los codos al costado, extiende abajo apretando el tríceps y sube controlado"
+        }),
+
+        // Extensión tríceps sobre cabeza polea (d3_e7)
+        d3_e7: renderFigure({
+          phaseBadge: "CABEZA LARGA TRÍCEPS",
+          equipment: `
+            <rect x="168" y="20" width="8" height="136" rx="3" fill="#334155"/>
+            <path d="M110,44 A26,26 0 0,1 132,34" stroke="#34d399" stroke-width="1.2" stroke-dasharray="2.5,2" fill="none"/>
+          `,
+          limbs: [
+            { kind: "poly", points: "95,68 109,68 106,112 98,112", fill: "url(#manBody)" },
+            { kind: "line", d: "M100,112 L92,156", width: 8.5 },
+            { kind: "line", d: "M104,112 L112,156", width: 8.5 },
+            { kind: "line", d: "M102,72 L110,44", width: 7 },
+            { kind: "line", d: "M110,44 L114,22", width: 7.5, focus: true, anim: { type: "rotate", values: "70 110 44; -15 110 44; 70 110 44", dur: "2.3s" } }
+          ],
+          joints: [
+            { cx: 102, cy: 58, r: 9.5, type: "head", dir: 1 },
+            { cx: 110, cy: 44, type: "focus" },
+            { cx: 114, cy: 22, type: "pivot", anim: { type: "rotate", values: "70 110 44; -15 110 44; 70 110 44", dur: "2.3s" } }
+          ],
+          cuePrimary: "TÉCNICA: CODOS ARRIBA + ESTIRAMIENTO PROFUNDO",
+          cueSecondary: "Mantén los codos cerrados apuntando hacia arriba y extiende sin arquear la espalda"
+        }),
+
+        // Pallof polea (d3_e8)
+        d3_e8: renderFigure({
+          phaseBadge: "ANTI-ROTACIÓN CORE",
+          equipment: `
+            <rect x="32" y="20" width="8" height="136" rx="3" fill="#334155"/>
+            <line x1="116" y1="74" x2="144" y2="74" stroke="#34d399" stroke-width="1.2" stroke-dasharray="2.5,2"/>
+          `,
+          limbs: [
+            { kind: "poly", points: "109,64 123,64 120,110 112,110", fill: "url(#focusMusc)" },
+            { kind: "line", d: "M114,110 L104,156", width: 8.5 },
+            { kind: "line", d: "M118,110 L128,156", width: 8.5 },
+            { kind: "line", d: "M40,74 L124,74", width: 2.2, stroke: "#94a3b8" },
+            { kind: "line", d: "M116,74 L144,74", width: 7.5, stroke: "url(#gearGrad)", anim: { type: "translate", values: "0,0; 24,0; 0,0", dur: "2.5s" } }
+          ],
+          joints: [
+            { cx: 116, cy: 54, r: 9.5, type: "head", dir: 1 },
+            { cx: 116, cy: 86, type: "focus" },
+            { cx: 144, cy: 74, type: "pivot", anim: { type: "translate", values: "0,0; 24,0; 0,0", dur: "2.5s" } }
+          ],
+          cuePrimary: "TÉCNICA: FRENAR LA ROTACIÓN DEL TRONCO",
+          cueSecondary: "Extiende las manos al frente manteniendo hombros y caderas cuadrados sin que te gire el cable"
+        }),
+
+        // Peso muerto rumano (d4_e1)
+        d4_e1: renderFigure({
+          phaseBadge: "BISAGRA DE CADERA",
+          equipment: `
+            <path d="M114,54 A42,42 0 0,1 144,84" stroke="#38bdf8" stroke-width="1.2" stroke-dasharray="2.5,2" fill="none"/>
+          `,
+          limbs: [
+            { kind: "line", d: "M114,96 L118,156", width: 10, focus: true },
+            { kind: "line", d: "M114,96 L114,54", width: 12, anim: { type: "rotate", values: "0 114 96; 46 114 96; 0 114 96", dur: "2.6s" } },
+            { kind: "line", d: "M114,66 L114,108", width: 5, stroke: "url(#gearGrad)", anim: { type: "rotate", values: "0 114 96; 46 114 96; 0 114 96", dur: "2.6s" } }
+          ],
+          joints: [
+            { cx: 114, cy: 44, r: 9.5, type: "head", dir: 1, anim: { type: "rotate", values: "0 114 96; 46 114 96; 0 114 96", dur: "2.6s" } },
+            { cx: 114, cy: 96, type: "focus" },
+            { cx: 114, cy: 112, type: "pivot", anim: { type: "rotate", values: "0 114 96; 46 114 96; 0 114 96", dur: "2.6s" } }
+          ],
+          cuePrimary: "TÉCNICA: CADERA ATRÁS + ESPALDA NEUTRA",
+          cueSecondary: "Baja hasta sentir estiramiento en isquios sin redondear lumbar y sube apretando glúteo"
+        }),
+
+        // Hip thrust (d4_e2)
+        d4_e2: renderFigure({
+          phaseBadge: "EXTENSIÓN DE CADERA",
+          equipment: `
+            <rect x="42" y="96" width="38" height="12" rx="4" fill="#1e293b" stroke="#475569"/>
+            <rect x="56" y="108" width="9" height="48" rx="2" fill="#334155"/>
+          `,
+          limbs: [
+            { kind: "line", d: "M74,94 L96,132 L124,132 L124,156", width: 9 },
+            { kind: "line", d: "M74,94 L106,108 L124,132", width: 11, focus: true, anim: { type: "translate", values: "0,0; 0,-22; 0,0", dur: "2.4s" } }
+          ],
+          joints: [
+            { cx: 66, cy: 86, r: 9.5, type: "head", dir: 1 },
+            { cx: 106, cy: 106, type: "focus", anim: { type: "translate", values: "0,0; 0,-22; 0,0", dur: "2.4s" } },
+            { cx: 124, cy: 132, type: "pivot", anim: { type: "translate", values: "0,0; 0,-22; 0,0", dur: "2.4s" } }
+          ],
+          cuePrimary: "TÉCNICA: ALINEACIÓN TORSO-MUSLO + RETROVERSIÓN",
+          cueSecondary: "Empuja con talones, no hiperextiendas la lumbar arriba y mantén mirada al frente"
+        }),
+
+        // Prensa inclinada con pies altos (d4_e3)
+        d4_e3: renderFigure({
+          phaseBadge: "PRENSA PIES ALTOS",
+          equipment: `
+            <line x1="36" y1="148" x2="196" y2="54" stroke="#334155" stroke-width="4"/>
+            <rect x="168" y="54" width="10" height="44" rx="3" transform="rotate(-30 173 76)" fill="url(#gearGrad)"/>
+          `,
+          limbs: [
+            { kind: "line", d: "M80,112 L114,92", width: 11 },
+            { kind: "line", d: "M114,92 L134,116 L168,66", width: 9, focus: true, anim: { type: "translate", values: "0,0; 18,-10; 0,0", dur: "2.5s" } }
+          ],
+          joints: [
+            { cx: 72, cy: 116, r: 9.5, type: "head", dir: 1 },
+            { cx: 134, cy: 116, type: "focus", anim: { type: "translate", values: "0,0; 18,-10; 0,0", dur: "2.5s" } }
+          ],
+          cuePrimary: "TÉCNICA: PIES ARRIBA + SACRO PEGADO AL RESPALDO",
+          cueSecondary: "Coloca pies arriba para mayor énfasis en glúteo/isquios y frena antes de que se despegue la cadera"
+        }),
+
+        // Máquina gemelos sentado (d4_e4)
+        d4_e4: renderFigure({
+          phaseBadge: "FLEXIÓN PLANTAR",
+          equipment: `
+            <rect x="86" y="102" width="38" height="9" rx="3" fill="#1e293b"/>
+            <rect x="98" y="111" width="9" height="45" rx="2" fill="#334155"/>
+            <rect x="134" y="146" width="32" height="10" rx="2" fill="#475569"/>
+          `,
+          limbs: [
+            { kind: "line", d: "M104,58 L108,102 L140,104 L140,146", width: 9, focus: true },
+            { kind: "poly", points: "132,96 150,96 150,105 132,105", fill: "url(#gearGrad)" }
+          ],
+          joints: [
+            { cx: 104, cy: 48, r: 9.5, type: "head", dir: 1 },
+            { cx: 140, cy: 134, type: "focus" },
+            { cx: 140, cy: 146, type: "pivot", anim: { type: "translate", values: "0,0; 0,-8; 0,0", dur: "2.1s" } }
+          ],
+          cuePrimary: "TÉCNICA: PAUSA EN ESTIRAMIENTO + SUBIDA A PUNTILLAS",
+          cueSecondary: "Baja el talón con control, haz una pausa breve abajo y sube fuerte arriba"
+        }),
+
+        // Curl femoral (d4_e5)
+        d4_e5: renderFigure({
+          phaseBadge: "FLEXIÓN DE RODILLA",
+          equipment: `
+            <rect x="52" y="106" width="116" height="10" rx="4" fill="#1e293b" stroke="#475569"/>
+            <rect x="74" y="116" width="9" height="40" rx="2" fill="#334155"/>
+            <rect x="144" y="116" width="9" height="40" rx="2" fill="#334155"/>
+            <path d="M166,102 A42,42 0 0,0 132,62" stroke="#34d399" stroke-width="1.2" stroke-dasharray="2.5,2" fill="none"/>
+          `,
+          limbs: [
+            { kind: "line", d: "M66,102 L124,102", width: 11 },
+            { kind: "line", d: "M124,102 L166,102", width: 9, focus: true, anim: { type: "rotate", values: "0 124 102; -78 124 102; 0 124 102", dur: "2.4s" } }
+          ],
+          joints: [
+            { cx: 56, cy: 96, r: 9.5, type: "head", dir: 1 },
+            { cx: 124, cy: 102, type: "focus" },
+            { cx: 158, cy: 102, type: "pivot", anim: { type: "rotate", values: "0 124 102; -78 124 102; 0 124 102", dur: "2.4s" } }
+          ],
+          cuePrimary: "TÉCNICA: CADERA PEGADA + RECORRIDO COMPLETO",
+          cueSecondary: "No levantes la cadera del banco al flexionar y controla la bajada hasta estirar el isquio"
+        }),
+
+        // Crunch abdominal máquina (d4_e6)
+        d4_e6: renderFigure({
+          phaseBadge: "FLEXIÓN TORÁCICA",
+          equipment: `
+            <rect x="128" y="48" width="12" height="108" rx="3" fill="#334155"/>
+            <rect x="86" y="106" width="34" height="9" rx="3" fill="#1e293b"/>
+            <rect x="96" y="115" width="9" height="41" rx="2" fill="#334155"/>
+          `,
+          limbs: [
+            { kind: "line", d: "M98,108 L124,122 L124,156", width: 9 },
+            { kind: "line", d: "M98,106 L94,64", width: 12, focus: true, anim: { type: "rotate", values: "0 98 106; 34 98 106; 0 98 106", dur: "2.3s" } },
+            { kind: "line", d: "M94,64 L78,76", width: 7, stroke: "url(#gearGrad)", anim: { type: "rotate", values: "0 98 106; 34 98 106; 0 98 106", dur: "2.3s" } }
+          ],
+          joints: [
+            { cx: 94, cy: 54, r: 9.5, type: "head", dir: -1, anim: { type: "rotate", values: "0 98 106; 34 98 106; 0 98 106", dur: "2.3s" } },
+            { cx: 96, cy: 84, type: "focus", anim: { type: "rotate", values: "0 98 106; 34 98 106; 0 98 106", dur: "2.3s" } }
+          ],
+          cuePrimary: "TÉCNICA: ACERCAR COSTILLAS A PELVIS SIN TIRAR DEL CUELLO",
+          cueSecondary: "Enrolla el tronco con control y evita tirar con los brazos o forzar el cuello"
+        }),
+
+        // Gemelos en prensa inclinada (d3d_gem)
+        d3d_gem: renderFigure({
+          phaseBadge: "GEMELOS EN PRENSA",
+          equipment: `
+            <line x1="36" y1="148" x2="196" y2="54" stroke="#334155" stroke-width="4"/>
+            <rect x="168" y="54" width="10" height="44" rx="3" transform="rotate(-30 173 76)" fill="url(#gearGrad)"/>
+          `,
+          limbs: [
+            { kind: "line", d: "M80,112 L114,92 L144,86", width: 9.5 },
+            { kind: "line", d: "M144,86 L170,74", width: 8.5, focus: true, anim: { type: "translate", values: "0,0; 5,-3; 0,0", dur: "2.1s" } }
+          ],
+          joints: [
+            { cx: 72, cy: 116, r: 9.5, type: "head", dir: 1 },
+            { cx: 158, cy: 80, type: "focus" },
+            { cx: 170, cy: 74, type: "pivot", anim: { type: "translate", values: "0,0; 5,-3; 0,0", dur: "2.1s" } }
+          ],
+          cuePrimary: "TÉCNICA: PUNTAS ABAJO + MICRO-DESBLOQUEO DE RODILLA",
+          cueSecondary: "Apoya las puntas en el borde inferior, haz pausa de 1 s abajo y empuja con el metatarso"
+        })
+      };
+
+      return mannequins[id] || renderFigure({
+        phaseBadge: "TÉCNICA GUIADA",
+        limbs: [
+          { kind: "poly", points: "113,64 127,64 124,108 116,108", fill: "url(#focusMusc)" },
+          { kind: "line", d: "M118,108 L108,156", width: 8.5 },
+          { kind: "line", d: "M122,108 L132,156", width: 8.5 }
+        ],
+        joints: [
+          { cx: 120, cy: 54, r: 9.5, type: "head", dir: 1 },
+          { cx: 120, cy: 86, type: "focus" }
+        ],
+        cuePrimary: "TÉCNICA: RANGO COMPLETO Y CONTROL EXCÉNTRICO",
+        cueSecondary: "Mantén postura neutra y controla tanto la subida como la bajada"
+      });
+    }
+
+    function escapeHtml(text) {
+      return String(text || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function render() {
+      const root = document.getElementById("app");
+      if (currentTab === "hist") {
+        root.innerHTML = `
+          <div class="glass-card rounded-2xl p-4 space-y-3">
+            <h2 class="font-bold text-base text-white">Copia de seguridad local</h2>
+            <p class="text-xs text-slate-400">Guarda tus marcas y notas en un archivo JSON para no perderlas nunca.</p>
+            <div class="flex gap-2">
+              <button onclick="exportJSON()" class="flex-1 py-2 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-xs font-bold">Exportar JSON</button>
+              <label class="flex-1 py-2 rounded-xl bg-slate-800 text-slate-200 border border-white/10 text-xs font-bold text-center cursor-pointer">
+                Importar JSON
+                <input type="file" accept=".json" onchange="importJSON(event)" class="hidden" />
+              </label>
+            </div>
+          </div>
+          <div class="space-y-2.5">
+            ${state.history.length === 0 ? `<div class="glass-card rounded-2xl p-6 text-center text-xs text-slate-400">Aún no hay sesiones guardadas.</div>` :
+              state.history.map(h => `
+                <div class="glass-card rounded-2xl p-3.5 space-y-1.5">
+                  <div class="flex justify-between items-center">
+                    <span class="font-bold text-xs text-emerald-300">${escapeHtml(h.day)}</span>
+                    <span class="text-[11px] text-slate-400">${escapeHtml(h.date)}</span>
+                  </div>
+                  <div class="space-y-1 text-[11px] text-slate-300">
+                    ${(Array.isArray(h.summary) ? h.summary : []).map(s => `<div><span class="font-semibold text-white">${escapeHtml(s.name)}:</span> ${escapeHtml(s.sets)}${s.note ? `<div class="text-[10px] text-amber-300/90 pl-2">📝 ${escapeHtml(s.note)}</div>` : ""}</div>`).join("")}
+                  </div>
+                </div>
+              `).join("")
+            }
+          </div>
+        `;
+        return;
+      }
+
+      const routine = getActiveRoutine();
+      const dayObj = routine[currentTab];
+      if (!dayObj) return;
+
+      root.innerHTML = `
+        <div class="flex items-center justify-between px-1">
+          <h2 class="text-base font-bold text-white">${dayObj.title}</h2>
+          <button onclick="saveSession(${currentTab})" class="px-3 py-1.5 rounded-xl bg-emerald-500 text-slate-950 font-bold text-xs active:scale-95 transition">Guardar día</button>
+        </div>
+        ${dayObj.exercises.map(ex => {
+          const data = getExData(ex);
+          const allMax = data.sets.every(s => s.done && s.r >= ex.maxR);
+          return `
+            <div class="glass-card rounded-2xl p-3 space-y-2 ${allMax ? 'ring-1 ring-emerald-400/50' : ''}">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <h3 class="font-bold text-sm text-white leading-tight">${ex.name}</h3>
+                  <p class="text-[11px] text-slate-400">${ex.sets} × ${ex.minR}${ex.minR !== ex.maxR ? '-' + ex.maxR : ''} · ${ex.setup}</p>
+                  ${allMax ? `<p class="text-[10px] font-bold text-emerald-400 mt-0.5">⬆ ¡Límite alcanzado! Sube peso el próximo día y baja a ${ex.minR} reps.</p>` : ''}
+                </div>
+                <button onclick="openTechModal('${ex.id}')" class="shrink-0 px-2 py-1 rounded-lg bg-slate-800/90 border border-white/10 text-[10px] font-semibold text-cyan-300">Técnica</button>
+              </div>
+              <div class="space-y-1.5">
+                ${data.sets.map((s, idx) => `
+                  <div class="flex flex-nowrap items-center justify-between gap-1.5 bg-slate-950/60 border border-white/5 rounded-xl px-2 py-1.5 ${s.done ? 'opacity-75 ring-1 ring-emerald-500/40' : ''}">
+                    <span class="w-4 text-[11px] font-bold text-slate-500 tabular-nums shrink-0">${idx + 1}</span>
+                    <!-- Kilos compact (3 digits / decimal) -->
+                    <div class="flex items-center gap-0.5 shrink-0">
+                      <button onclick="updateSet('${ex.id}', ${idx}, 'w', -2.5)" class="w-6 h-7 rounded-md bg-slate-800 text-slate-200 font-bold text-xs active:bg-slate-700">-</button>
+                      <input type="number" step="0.5" value="${s.w}" onchange="updateSet('${ex.id}', ${idx}, 'w', 0, this.value)" class="w-[42px] h-7 bg-slate-900 text-center text-xs font-bold text-white rounded-md border border-white/10 tabular-nums px-0.5" />
+                      <button onclick="updateSet('${ex.id}', ${idx}, 'w', 2.5)" class="w-6 h-7 rounded-md bg-slate-800 text-slate-200 font-bold text-xs active:bg-slate-700">+</button>
+                      <span class="text-[10px] text-slate-400 ml-0.5">kg</span>
+                    </div>
+                    <!-- Reps compact (2 digits) -->
+                    <div class="flex items-center gap-0.5 shrink-0">
+                      <button onclick="updateSet('${ex.id}', ${idx}, 'r', -1)" class="w-6 h-7 rounded-md bg-slate-800 text-slate-200 font-bold text-xs active:bg-slate-700">-</button>
+                      <input type="number" value="${s.r}" onchange="updateSet('${ex.id}', ${idx}, 'r', 0, this.value)" class="w-[28px] h-7 bg-slate-900 text-center text-xs font-bold text-white rounded-md border border-white/10 tabular-nums px-0.5" />
+                      <button onclick="updateSet('${ex.id}', ${idx}, 'r', 1)" class="w-6 h-7 rounded-md bg-slate-800 text-slate-200 font-bold text-xs active:bg-slate-700">+</button>
+                      <span class="text-[10px] text-slate-400 ml-0.5">r</span>
+                    </div>
+                    <!-- Check -->
+                    <button onclick="toggleDone('${ex.id}', ${idx})" class="w-7 h-7 rounded-lg shrink-0 flex items-center justify-center font-bold text-xs transition ${s.done ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800 text-slate-400 border border-white/10'}">✓</button>
+                  </div>
+                `).join("")}
+              </div>
+              <!-- Campo de notas por ejercicio -->
+              <div class="pt-1">
+                <textarea
+                  rows="2"
+                  placeholder="Notas (altura asiento, agarre, sensaciones...)"
+                  oninput="updateNote('${ex.id}', this.value)"
+                  class="w-full bg-slate-950/60 border border-white/10 rounded-xl px-2.5 py-2 text-[11px] text-slate-200 placeholder-slate-500 focus:outline-none focus:border-emerald-500/50 resize-none"
+                >${escapeHtml(data.note)}</textarea>
+              </div>
+            </div>
+          `;
+        }).join("")}
+        <div class="glass-card rounded-2xl p-3 text-xs text-slate-300 space-y-1">
+          ${dayObj.cardio !== "—" ? `<div><span class="font-bold text-cyan-300">Cardio:</span> ${dayObj.cardio}</div>` : ""}
+          <div><span class="font-bold text-emerald-300">Estiramientos:</span> ${dayObj.stretch}</div>
+        </div>
+      `;
+    }
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+
+    updateModeUI();
+    buildBottomNav();
+    updateTimerDisplay();
+    setTab(1);
+  </script>
+</body>
+</html>
